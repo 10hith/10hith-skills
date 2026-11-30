@@ -1,0 +1,8 @@
+[{"emails":[{"label":"","value":"one@example.com"}],"first_name":"Live","id":"L-1","last_name":"One","name":"Live One","organization":"","phone_digits":["07700900123","15550100"],"phones":[{"label":"Mobile","normalized":"447700900123","value":"07700 900123"},{"label":"","normalized":"15550100","value":"+1 555 0100"}],"phones_44":[{"label":"Mobile","normalized":"447700900123","value":"447700900123"},{"label":"","normalized":"15550100","value":"15550100"}]},{"emails":[],"first_name":"","id":"L-2","last_name":"","name":"","organization":"Org","phone_digits":[],"phones":[],"phones_44":[]}]
+-1743 -> 9003 Not authorized to send Apple events to Contacts. Allow the launching app under System Settings > Privacy & Security > Automation > Contacts.
+-600 -> 9004 Contacts is unavailable: msg
+-10814 -> 9004 Contacts is unavailable: msg
+-1712 -> -1712 Timed out waiting for Contacts (an Automation consent prompt may be waiting): msg
+-2700 -> -2700 msg
+9002 -> 9002 msg
+mismatch -> 1 Contacts changed while being read; retry.

@@ -1,0 +1,16 @@
+{
+  "name": "10hith-skills",
+  "owner": {
+    "name": "10hith",
+    "url": "https://github.com/10hith"
+  },
+  "description": "10hith's agent plugins. Each plugin is installed separately.",
+  "plugins": [
+    {
+      "name": "mac-contacts",
+      "source": "./plugins/mac-contacts",
+      "description": "Read-only lookup of people, phone numbers, emails and groups in macOS Contacts.",
+      "category": "productivity"
+    }
+  ]
+}

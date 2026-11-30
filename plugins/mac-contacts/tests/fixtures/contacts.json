@@ -1,0 +1,128 @@
+{
+  "contacts": [
+    {
+      "id": "F-001:ABPerson",
+      "name": "Alice Example",
+      "first_name": "Alice",
+      "last_name": "Example",
+      "organization": "Example Ltd",
+      "phones": [
+        {"label": "_$!<Mobile>!$_", "value": "+44 7700 900123"},
+        {"label": "home", "value": "020 7946 0018"}
+      ],
+      "emails": [
+        {"label": "work", "value": "alice@example.com"}
+      ]
+    },
+    {
+      "id": "F-002:ABPerson",
+      "name": "Bob Sample",
+      "first_name": "Bob",
+      "last_name": "Sample",
+      "organization": null,
+      "phones": [
+        {"label": "mobile", "value": "07700 900456"}
+      ],
+      "emails": [
+        {"label": "home", "value": "bob@example.org"},
+        {"label": null, "value": "bob.sample@example.org"}
+      ]
+    },
+    {
+      "id": "F-003:ABPerson",
+      "name": "Zoë Ünicode-Test",
+      "first_name": "Zoë",
+      "last_name": "Ünicode-Test",
+      "organization": "Café, \"Quoted\" & Co",
+      "phones": [
+        {"label": "work", "value": "0044 7700 900789"}
+      ],
+      "emails": [
+        {"label": "work", "value": "zoe@example.net"}
+      ]
+    },
+    {
+      "id": "F-004:ABPerson",
+      "name": "Dup Person",
+      "first_name": "Dup",
+      "last_name": "Person",
+      "organization": "",
+      "phones": [
+        {"label": "mobile", "value": "447700900111"}
+      ],
+      "emails": []
+    },
+    {
+      "id": "F-005:ABPerson",
+      "name": "Dup Person",
+      "first_name": "Dup",
+      "last_name": "Person",
+      "organization": "",
+      "phones": [
+        {"label": "mobile", "value": "447700900111"}
+      ],
+      "emails": []
+    },
+    {
+      "id": "F-006:ABPerson",
+      "name": "Carol International",
+      "first_name": "Carol",
+      "last_name": "International",
+      "organization": "Globex Example",
+      "phones": [
+        {"label": "work", "value": "+1 (555) 010-0199"},
+        {"label": "mobile", "value": "+44 (0)7700 900222"}
+      ],
+      "emails": [
+        {"label": "work", "value": "carol@example.com"}
+      ]
+    },
+    {
+      "id": "F-007:ABPerson",
+      "name": "",
+      "organization": null,
+      "phones": [],
+      "emails": []
+    },
+    {
+      "id": "F-008:ABPerson",
+      "name": "Dana Same-Number",
+      "first_name": "Dana",
+      "last_name": "Same-Number",
+      "organization": "Line one\nLine two",
+      "phones": [
+        {"label": "other", "value": "07700900123"}
+      ],
+      "emails": []
+    },
+    {
+      "id": "F-009:ABPerson",
+      "name": "Eve Extension",
+      "first_name": "Eve",
+      "last_name": "Extension",
+      "organization": "Example Ltd",
+      "phones": [
+        {"label": "work", "value": "020 7946 0000 ext 12"}
+      ],
+      "emails": []
+    },
+    {
+      "id": "F-010:ABPerson",
+      "name": "aaron lowercase",
+      "first_name": "aaron",
+      "last_name": "lowercase",
+      "organization": "",
+      "phones": [
+        {"label": "mobile", "value": "7700 900333"}
+      ],
+      "emails": [
+        {"label": "home", "value": "ALICE@EXAMPLE.COM"}
+      ]
+    }
+  ],
+  "groups": [
+    {"id": "G-001:ABGroup", "name": "Friends", "members": ["F-001:ABPerson", "F-003:ABPerson"]},
+    {"id": "G-002:ABGroup", "name": "Empty", "members": []},
+    {"id": "G-003:ABGroup", "name": "Work", "members": ["F-002:ABPerson", "F-006:ABPerson", "F-999:ABPerson"]}
+  ]
+}

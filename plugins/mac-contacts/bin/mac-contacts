@@ -1,0 +1,284 @@
+#!/bin/bash
+# mac-contacts — read-only command-line access to macOS Contacts.
+#
+# This wrapper owns argument validation, host prerequisites and exit-code
+# translation. Query and output logic lives in ../src/contacts.applescript,
+# which receives validated options as key/value pairs through argv.
+#
+# Exit codes: 0 success, 1 unexpected failure, 2 invalid arguments,
+#             3 Automation access denied, 4 Contacts unavailable.
+
+set -u
+
+PROG=mac-contacts
+VERSION=0.1.0
+
+usage() {
+	cat <<'EOF'
+mac-contacts — read-only access to macOS Contacts (including synced iPhone contacts)
+
+Usage:
+  mac-contacts search QUERY [options]   Case-insensitive substring search
+  mac-contacts lookup PHONE [options]   Cards whose normalized phone equals PHONE
+  mac-contacts get CONTACT_ID [options] One card by its exact Contacts ID
+  mac-contacts list [options]           All cards (optionally one group)
+  mac-contacts count [QUERY] [options]  Full result count of search/list
+  mac-contacts groups [options]         Groups with their IDs and names
+  mac-contacts --help | --version
+
+Matching (search, count QUERY):
+  --field LIST         Restrict matching to name,phone,email,organization
+                       (comma-separated; default: all four)
+  --exact              Whole-field, case-insensitive equality; phones compare
+                       normalized numbers
+  --group GROUP_ID     Only direct members of this group (search, list, count)
+
+Results (search, lookup, list; get accepts --fields and --phone-format):
+  --fields LIST        Project fields: id,name,first_name,last_name,
+                       organization,phones,emails (default: all)
+  --sort id|name       Sort order (default: id; name ties break on id)
+  --offset N           Skip N results (default: 0)
+  --limit N            Return at most N results (N >= 1)
+  --unique             Drop records whose projected output is identical
+                       (also accepted by count)
+  --phone-format 44    Emit each phone's normalized form (e.g. 447700900123)
+                       as its value; default "original"
+
+Output (all commands):
+  --format json|csv|text   Default json
+  --pretty                 Indent JSON (json only)
+
+Order of operations: match, sort, phone formatting and projection,
+--unique, total, then --offset/--limit. Use -- before a QUERY that starts
+with "-". Help and argument errors never access Contacts.
+
+Exit codes: 0 ok, 1 unexpected error, 2 invalid arguments,
+            3 Automation access to Contacts denied, 4 Contacts unavailable.
+EOF
+}
+
+die_usage() {
+	printf '%s: %s\n' "$PROG" "$1" >&2
+	printf "Run '%s --help' for usage.\n" "$PROG" >&2
+	exit 2
+}
+
+die() { # die CODE MESSAGE
+	printf '%s: %s\n' "$PROG" "$2" >&2
+	exit "$1"
+}
+
+# Directory holding bin/ and src/, following symlinks (install.sh links
+# ~/.local/bin/mac-contacts to the installed copy).
+package_root() {
+	local src="${BASH_SOURCE[0]}" dir
+	while [ -h "$src" ]; do
+		dir=$(cd -P "$(dirname "$src")" && pwd) || return 1
+		src=$(readlink "$src")
+		case $src in /*) ;; *) src="$dir/$src" ;; esac
+	done
+	dir=$(cd -P "$(dirname "$src")/.." && pwd) || return 1
+	printf '%s\n' "$dir"
+}
+
+in_list() { # in_list WORD "a b c"
+	case " $2 " in *" $1 "*) return 0 ;; esac
+	return 1
+}
+
+# Validate a comma-separated list against allowed words; echo it deduplicated.
+check_list() { # check_list OPTION VALUE "allowed words"
+	local opt=$1 value=$2 allowed=$3 out="" item rest
+	[ -n "$value" ] || die_usage "$opt needs a non-empty value"
+	case $value in ,* | *, | *,,*) die_usage "$opt has an empty item: '$value'" ;; esac
+	rest=$value,
+	while [ -n "$rest" ]; do
+		item=${rest%%,*}
+		rest=${rest#*,}
+		in_list "$item" "$allowed" || die_usage "invalid $opt value '$item' (valid: $(echo $allowed | tr ' ' ','))"
+		case ",$out," in *",$item,"*) ;; *) out=${out:+$out,}$item ;; esac
+	done
+	printf '%s\n' "$out"
+}
+
+is_uint() { case $1 in '' | *[!0-9]*) return 1 ;; esac; [ ${#1} -le 9 ]; }
+
+# ---------------------------------------------------------------- parsing
+
+# --help/-h anywhere before "--" wins, without validating anything else.
+for arg in "$@"; do
+	case $arg in
+	--) break ;;
+	-h | --help) usage; exit 0 ;;
+	esac
+done
+
+command=""
+positionals=()
+seen=" "
+format=json pretty=0 fields="" field="" exact=0 group="" sort=id
+offset=0 limit=0 unique=0 phone_format=original
+
+VALUE_OPTS="--format --fields --field --sort --offset --limit --phone-format --group"
+FLAG_OPTS="--pretty --exact --unique"
+
+while [ $# -gt 0 ]; do
+	arg=$1
+	shift
+	case $arg in
+	--)
+		while [ $# -gt 0 ]; do positionals+=("$1"); shift; done
+		break
+		;;
+	--version)
+		[ -z "$command" ] && [ $# -eq 0 ] || die_usage "--version takes no other arguments"
+		printf '%s %s\n' "$PROG" "$VERSION"
+		exit 0
+		;;
+	--*)
+		name=${arg%%=*}
+		if in_list "$name" "$FLAG_OPTS"; then
+			[ "$name" = "$arg" ] || die_usage "$name does not take a value"
+			value=1
+		elif in_list "$name" "$VALUE_OPTS"; then
+			if [ "$name" != "$arg" ]; then
+				value=${arg#*=}
+			else
+				[ $# -gt 0 ] || die_usage "$name needs a value"
+				value=$1
+				shift
+			fi
+		else
+			die_usage "unknown option: $name"
+		fi
+		seen="$seen$name "
+		case $name in
+		--format)
+			in_list "$value" "json csv text" || die_usage "invalid --format '$value' (valid: json,csv,text)"
+			format=$value ;;
+		--pretty) pretty=1 ;;
+		--fields) fields=$(check_list --fields "$value" "id name first_name last_name organization phones emails") || exit 2 ;;
+		--field) field=$(check_list --field "$value" "name phone email organization") || exit 2 ;;
+		--exact) exact=1 ;;
+		--unique) unique=1 ;;
+		--group)
+			[ -n "$value" ] || die_usage "--group needs a non-empty GROUP_ID"
+			group=$value ;;
+		--sort)
+			in_list "$value" "id name" || die_usage "invalid --sort '$value' (valid: id,name)"
+			sort=$value ;;
+		--offset)
+			is_uint "$value" || die_usage "--offset must be a non-negative integer (got '$value')"
+			offset=$((10#$value)) ;;
+		--limit)
+			is_uint "$value" && [ $((10#$value)) -ge 1 ] || die_usage "--limit must be a positive integer (got '$value')"
+			limit=$((10#$value)) ;;
+		--phone-format)
+			in_list "$value" "original 44" || die_usage "invalid --phone-format '$value' (valid: original,44)"
+			phone_format=$value ;;
+		esac
+		;;
+	-?*)
+		die_usage "unknown option: $arg (use -- before a query that starts with '-')"
+		;;
+	*)
+		if [ -z "$command" ]; then command=$arg; else positionals+=("$arg"); fi
+		;;
+	esac
+done
+
+if [ -z "$command" ] && [ ${#positionals[@]} -gt 0 ]; then
+	command=${positionals[0]}
+	positionals=("${positionals[@]:1}")
+fi
+[ -n "$command" ] || die_usage "missing command"
+
+npos=${#positionals[@]}
+query=""
+[ "$npos" -gt 0 ] && query=${positionals[0]}
+
+OUT_OPTS="--format --pretty"
+PAGE_OPTS="--fields --sort --offset --limit --unique --phone-format"
+case $command in
+help) usage; exit 0 ;;
+search)
+	[ "$npos" -eq 1 ] || die_usage "search needs exactly one QUERY"
+	[ -n "$query" ] || die_usage "search QUERY must not be empty"
+	allowed="$OUT_OPTS $PAGE_OPTS --field --exact --group" ;;
+lookup)
+	[ "$npos" -eq 1 ] || die_usage "lookup needs exactly one PHONE"
+	case $query in *[0-9]*) ;; *) die_usage "lookup PHONE must contain at least one digit" ;; esac
+	allowed="$OUT_OPTS $PAGE_OPTS" ;;
+get)
+	[ "$npos" -eq 1 ] || die_usage "get needs exactly one CONTACT_ID"
+	[ -n "$query" ] || die_usage "get CONTACT_ID must not be empty"
+	allowed="$OUT_OPTS --fields --phone-format" ;;
+list)
+	[ "$npos" -eq 0 ] || die_usage "list takes no positional arguments"
+	allowed="$OUT_OPTS $PAGE_OPTS --group" ;;
+count)
+	[ "$npos" -le 1 ] || die_usage "count takes at most one QUERY"
+	if [ "$npos" -eq 1 ]; then
+		[ -n "$query" ] || die_usage "count QUERY must not be empty"
+		allowed="$OUT_OPTS --field --exact --group --unique --fields --phone-format"
+	else
+		allowed="$OUT_OPTS --group --unique --fields --phone-format"
+	fi
+	if [ "$unique" -eq 0 ]; then
+		for opt in --fields --phone-format; do
+			in_list "$opt" "$seen" && die_usage "count accepts $opt only together with --unique"
+		done
+	fi
+	;;
+groups)
+	[ "$npos" -eq 0 ] || die_usage "groups takes no positional arguments"
+	allowed="$OUT_OPTS" ;;
+*) die_usage "unknown command: $command" ;;
+esac
+
+for opt in $seen; do
+	in_list "$opt" "$allowed" || die_usage "$command does not accept $opt"
+done
+[ "$pretty" -eq 0 ] || [ "$format" = json ] || die_usage "--pretty requires --format json"
+
+# ---------------------------------------------------------------- prerequisites
+
+[ "$(uname -s)" = Darwin ] || die 4 "Contacts requires macOS"
+OSASCRIPT=${MAC_CONTACTS_OSASCRIPT:-/usr/bin/osascript}
+[ -x "$OSASCRIPT" ] || die 4 "osascript not found at $OSASCRIPT"
+root=$(package_root) || die 1 "cannot locate the mac-contacts installation"
+SCRIPT="$root/src/contacts.applescript"
+[ -r "$SCRIPT" ] || die 1 "missing $SCRIPT (reinstall mac-contacts)"
+
+fixture=${MAC_CONTACTS_FIXTURE:-}
+if [ -z "$fixture" ] && [ ! -d /System/Applications/Contacts.app ] && [ ! -d /Applications/Contacts.app ]; then
+	die 4 "Contacts.app is not installed"
+fi
+
+# ---------------------------------------------------------------- run
+
+args=(command "$command" query "$query" format "$format" pretty "$pretty"
+	fields "$fields" field "$field" exact "$exact" group "$group" sort "$sort"
+	offset "$offset" limit "$limit" unique "$unique" phone_format "$phone_format"
+	fixture "$fixture")
+
+# stdout passes straight through; stderr is captured for exit-code mapping.
+exec 3>&1
+err=$("$OSASCRIPT" "$SCRIPT" "${args[@]}" 2>&1 1>&3 3>&-)
+rc=$?
+exec 3>&-
+[ "$rc" -eq 0 ] && exit 0
+
+line=$(printf '%s\n' "$err" | grep 'execution error: ' | tail -n 1)
+if [ -n "$line" ]; then
+	num=$(printf '%s\n' "$line" | sed -n 's/.*(\(-\{0,1\}[0-9][0-9]*\))[[:space:]]*$/\1/p')
+	msg=$(printf '%s\n' "$line" | sed -e 's/^.*execution error: //' -e 's/ (-\{0,1\}[0-9][0-9]*)[[:space:]]*$//')
+	case $num in
+	9002) die 2 "$msg" ;;
+	9003 | -1743) die 3 "$msg" ;;
+	9004 | -600 | -609 | -10810 | -10814) die 4 "$msg" ;;
+	*) die 1 "$msg${num:+ (error $num)}" ;;
+	esac
+fi
+[ -n "$err" ] && printf '%s\n' "$err" >&2
+die 1 "osascript failed with status $rc"

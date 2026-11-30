@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mac-contacts",
+  "version": "0.1.0",
+  "description": "Read-only lookup of people, phone numbers, emails and groups in macOS Contacts, including iPhone contacts synced to the Mac.",
+  "author": {
+    "name": "10hith",
+    "url": "https://github.com/10hith"
+  },
+  "homepage": "https://github.com/10hith/10hith-skills/tree/main/plugins/mac-contacts",
+  "repository": "https://github.com/10hith/10hith-skills",
+  "license": "MIT",
+  "keywords": ["macos", "contacts", "applescript", "cli", "read-only"]
+}
