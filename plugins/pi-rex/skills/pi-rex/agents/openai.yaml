@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pi Rex Subagents"
+  short_description: "Run parallel Pi workers in Rex panes"
+  default_prompt: "Use $pi-rex to delegate independent tasks to Pi workers in Rex panes and consolidate their results."

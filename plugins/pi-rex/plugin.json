@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pi-rex",
+  "version": "0.2.0",
+  "description": "Coordinate parallel Pi coding-agent workers in Rex terminal panes.",
+  "author": {
+    "name": "10hith",
+    "url": "https://github.com/10hith"
+  },
+  "homepage": "https://github.com/10hith/10hith-skills/tree/main/plugins/pi-rex",
+  "repository": "https://github.com/10hith/10hith-skills",
+  "license": "MIT",
+  "keywords": [
+    "pi",
+    "rex",
+    "subagents",
+    "orchestration",
+    "codemode"
+  ]
+}

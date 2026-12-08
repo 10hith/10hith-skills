@@ -7,6 +7,7 @@ Agent plugins by [10hith](https://github.com/10hith). Each plugin is installed o
 | Plugin | What it does | Platform |
 | --- | --- | --- |
 | [mac-contacts](plugins/mac-contacts/README.md) | Read-only lookup of people, phone numbers, emails and groups in macOS Contacts. | macOS |
+| [pi-rex](plugins/pi-rex/README.md) | Coordinate parallel Pi coding-agent workers in Rex panes. | Rex + Pi |
 
 ## Install
 

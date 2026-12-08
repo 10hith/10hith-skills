@@ -11,6 +11,12 @@
       "source": "./plugins/mac-contacts",
       "description": "Read-only lookup of people, phone numbers, emails and groups in macOS Contacts.",
       "category": "productivity"
+    },
+    {
+      "name": "pi-rex",
+      "source": "./plugins/pi-rex",
+      "description": "Coordinate parallel Pi coding-agent workers in Rex terminal panes.",
+      "category": "development"
     }
   ]
 }
