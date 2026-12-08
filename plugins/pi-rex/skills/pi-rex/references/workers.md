@@ -11,23 +11,18 @@
 Choose a unique run directory visible on the worker host and conductor, outside the project tree if appropriate, with restrictive permissions. Create each task's prompt file before dispatch. Use a fresh session ID per worker; record it, and keep the same cwd for resumption. The report file can be requested in the prompt, but the captured stdout is independently available.
 
 ```sh
-# Set anchor, workdir, task_id, provider, model, run_dir, prompt_file first.
-# run_dir is unique per attempt and already created on the worker host.
+# Set anchor, workdir, task_id, provider, model, run_dir, prompt_file, skill_dir first.
+# run_dir is unique per attempt on the worker host (the wrapper creates it).
 rex split -b "$anchor" --focus=false --keep-open --json \
-  --cwd "$workdir" --label "$task_id" -- sh -c '
-    umask 077
-    pi --model "$1" --tools +codemode --session-id "$2" --print \
-      "@$3" "Complete the assignment in the attached brief." \
-      >"$4/stdout.txt" 2>"$4/stderr.txt"
-    rc=$?
-    printf "%s\n" "$rc" >"$4/exit.tmp"
-    mv "$4/exit.tmp" "$4/exit"
-    cat "$4/stdout.txt"
-    exit "$rc"
-  ' sh "$provider/$model" "$task_id" "$prompt_file" "$run_dir"
+  --cwd "$workdir" --label "$task_id" -- \
+  sh "$skill_dir/scripts/run_worker.sh" "$task_id" "$run_dir" -- \
+  pi --model "$provider/$model" --tools +codemode --session-id "$task_id" --print \
+    "@$prompt_file" "Complete the assignment in the attached brief."
 ```
 
-Use a unique task_id starting and ending with an alphanumeric character. Redirecting stdout means the pane displays the final output at completion; monitor file growth or choose JSON mode for live events. Use `--mode json` instead of `--print` for machine-readable events; preserve the JSONL untouched and stderr separately. Parse the documented event schema, not terminal text, and check final assistant/API error information as well as the exit status. Missing exit file means completion is unknown (e.g. interruption), not success. A zero exit is not proof the requested task succeeded. On a remote host use authorized Rex file copying or a shared path; don't assume the local filesystem is visible.
+`scripts/run_worker.sh` redirects Pi's stdout/stderr to `$run_dir/stdout.txt` and `stderr.txt`, writes `$run_dir/exit` atomically, and keeps the pane human-readable: a RUNNING banner ("do not close this pane"), an elapsed-time/stdout-size line refreshed every 30 s, then `DONE` or `FAILED (exit N)` with "safe to close this pane", followed by the worker's output and the stderr tail. Never launch a worker with a bare `> log` redirect: the pane stays blank and the user cannot tell whether it may be closed. Wait on the `exit` file with a background loop, for example `until [ -f "$run_dir/exit" ]; do sleep 30; done`.
+
+Use a unique task_id starting and ending with an alphanumeric character. Pi `--print` writes its reply only at completion, so stdout stays empty while it works; choose JSON mode for live events. Use `--mode json` instead of `--print` for machine-readable events; preserve the JSONL untouched and stderr separately. Parse the documented event schema, not terminal text, and check final assistant/API error information as well as the exit status. Missing exit file means completion is unknown (e.g. interruption), not success. A zero exit is not proof the requested task succeeded. On a remote host use authorized Rex file copying or a shared path; don't assume the local filesystem is visible.
 
 For follow-up use the same exact session ID with `--session-id "$task_id"` and the original working directory, selecting the desired model again. Do not use `--continue` in a directory containing concurrent workers, as it chooses the most recent session rather than the intended one. Never open the same live session twice. For disposable tasks use `--no-session` instead and do not promise resumption.
 

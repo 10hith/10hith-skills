@@ -28,8 +28,11 @@ Example (variables are actual values chosen by the conductor):
 ```sh
 rex split -b "$anchor" --split=right --focus=false --keep-open --json \
   --cwd "$workdir" --label "$task_id" -- \
+  sh "$skill_dir/scripts/run_worker.sh" "$task_id" "$run_dir" -- \
   pi --model "$provider/$model" --tools +codemode --print -- "$prompt"
 ```
+
+`$skill_dir` is this skill's base directory (shown when the skill loads). Always launch finite (print or JSON) workers through `scripts/run_worker.sh`, never with a bare redirect such as `pi ... > log`, which leaves the pane blank. The wrapper keeps the pane readable for the user: a RUNNING banner ("do not close"), an elapsed-time line refreshed every 30 s, then `DONE` or `FAILED (exit N)` with "safe to close this pane" and the worker's output. It writes `stdout.txt`, `stderr.txt` and an atomic `exit` file to `$run_dir`; wait on the `exit` file (missing = still running or interrupted), not on pane text.
 
 Use `rex run` instead of `rex split` for a new tab when many workers would overcrowd a single tab. Save the returned `.block_ids[0]` per worker. Launch all independent jobs without `--wait` before waiting on any; cap concurrency to the user's budget and provider limits. Start dependent tasks only after their prerequisites are validated.
 
