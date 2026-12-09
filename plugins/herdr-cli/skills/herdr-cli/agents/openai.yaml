@@ -1,0 +1,4 @@
+interface:
+  display_name: "Herdr CLI"
+  short_description: "Inspect Herdr panes and coordinate parallel workers"
+  default_prompt: "Use $herdr-cli to run two independent read-only repository reviews in sibling panes and combine their findings."

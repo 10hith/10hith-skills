@@ -7,6 +7,12 @@
   "description": "10hith's agent plugins. Each plugin is installed separately.",
   "plugins": [
     {
+      "name": "herdr-cli",
+      "source": "./plugins/herdr-cli",
+      "description": "Inspect Herdr panes and coordinate parallel subagents in separate panes.",
+      "category": "development"
+    },
+    {
       "name": "mac-contacts",
       "source": "./plugins/mac-contacts",
       "description": "Read-only lookup of people, phone numbers, emails and groups in macOS Contacts.",
