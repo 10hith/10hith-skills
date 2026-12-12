@@ -1,6 +1,6 @@
 ---
 name: pi-rex
-description: Delegate work to Pi coding-agent CLI subagents in Rex terminal panes, select configured models per worker, launch parallel tasks with codemode, stream JSON events, control RPC workers, steer, compact, fork or resume sessions, and collect verified reports as a conductor.
+description: Delegate work to Pi coding-agent CLI subagents in Rex terminal panes, select configured models per worker, launch parallel tasks with codemode, run Devin subagents (Devin models and effort levels through Pi's devin-cli provider), stream JSON events, control RPC workers, steer, compact, fork or resume sessions, and collect verified reports as a conductor.
 ---
 
 # Pi workers in Rex
@@ -21,7 +21,9 @@ Choose execution mode:
 - JSON event mode for finite work requiring structured monitoring.
 - RPC mode for persistent workers that need programmatic model changes, steering, queued follow-ups, compaction or state inspection. Use the bundled transport and [RPC recipes](references/rpc.md); never treat raw terminal capture as the RPC protocol.
 - Interactive mode when a human needs the Pi TUI. 
-Use Code Mode on every worker where supported, with `--tools +codemode` (adds to configured tools rather than replacing them). If unsupported, report it and use ordinary tools; do not change global settings.
+Use Code Mode on every worker where supported, with `--tools +codemode` (adds to configured tools rather than replacing them). If unsupported, report it and use ordinary tools; do not change global settings. Devin workers are the exception (see below).
+
+**Devin subagents.** When the user asks for Devin subagents, workers or models, use the `devin-cli` provider: `--model devin-cli/<family>` with the effort in `--thinking`. Follow [Devin recipes](references/devin.md) for the preflight, the model and effort table, kickoff commands and limits. These workers get text only (no Pi tools or Code Mode, so omit `--tools +codemode`), they cannot write files, and each turn is limited to 120 s. A wrong model ID or an exhausted Devin quota fails with an error that names the next step; follow it rather than retrying blindly.
 
 Example (variables are actual values chosen by the conductor):
 
