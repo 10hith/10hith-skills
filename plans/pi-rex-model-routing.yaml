@@ -1,0 +1,59 @@
+# The conductor reads each prefer list from top to bottom.
+# Match family patterns against normalized live catalog names, aliases or IDs.
+# Resolve launch IDs and supported effort from the selected provider at runtime.
+
+tags:
+  swe-2.1:
+    family_pattern: '\bswe 2 1\b'
+  sonnet:
+    family_pattern: '\bsonnet\b'
+  gpt-sol:
+    family_pattern: '\bgpt\b.*\bsol\b'
+  fast:
+    capability: Fast, efficient model suited to read-only work and documentation.
+  coding:
+    capability: Efficient coding-specialised model suited to routine edits or tests.
+  mid-tier-reasoning:
+    capability: Mid-tier model suited to planning, trade-offs and code analysis.
+  mid-tier-coding:
+    capability: Mid-tier model suited to implementation with unresolved design choices.
+  frontier-coding:
+    capability: Frontier model suited to complex implementation or boundary-crossing changes.
+  frontier-reasoning:
+    capability: Frontier model suited to difficult diagnosis and independent defensive review.
+
+routes:
+  file_exploration:
+    prefer: [swe-2.1, fast]
+    default_effort: medium
+  documentation:
+    prefer: [swe-2.1, fast]
+    default_effort: low
+  routine_implementation:
+    prefer: [swe-2.1, coding]
+    default_effort: medium
+  planning_analysis:
+    prefer: [sonnet, gpt-sol, mid-tier-reasoning]
+    default_effort: medium
+  non_routine_implementation:
+    prefer: [sonnet, gpt-sol, mid-tier-coding]
+    default_effort: medium
+  unit_tests:
+    prefer: [swe-2.1, coding]
+    default_effort: low
+  complex_implementation:
+    prefer: [frontier-coding, frontier-reasoning]
+    default_effort: high
+  difficult_debugging:
+    prefer: [frontier-reasoning, frontier-coding]
+    default_effort: high
+  security_review:
+    prefer: [frontier-reasoning, frontier-coding]
+    default_effort: high
+    prefer_independent_family: true
+  result_validation:
+    prefer: [sonnet, gpt-sol, mid-tier-reasoning]
+    default_effort: medium
+    prefer_independent_family: true
+
+# The conductor leads architecture decisions and can delegate research as planning_analysis.
