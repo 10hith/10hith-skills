@@ -1,56 +1,37 @@
 ---
 name: pi-rex
-description: Delegate work to Pi coding-agent CLI subagents in Rex terminal panes, select configured models per worker, launch parallel tasks with codemode, run Devin subagents (Devin models and effort levels through Pi's devin-cli provider), stream JSON events, control RPC workers, steer, compact, fork or resume sessions, and collect verified reports as a conductor.
+description: Choose subscription models and reasoning effort as a conductor, then delegate independent tasks to Pi, native Devin or Claude Code workers in Rex panes. Use for parallel workers, structured events, Pi RPC steering and sessions, or collecting verified worker reports.
 ---
 
-# Pi workers in Rex
+# Conductor-led workers in Rex
 
-Act as conductor: decompose the task, launch independent Pi workers, monitor them and integrate their results. Use the user's already configured Pi providers; never change authentication, provider configuration or global defaults for delegation.
+The conductor owns task decomposition, provider, model and effort selection, escalation and validation. A worker executes one bounded brief using the conductor's model selection. Recursive delegation requires an explicit user request.
 
-## Discover
+## Choose the worker
 
-- Load the Rex skill with `rex __internal skill`; if unavailable, use `rex whoami --json` and command help. Outside Rex, the CLI may not be on PATH; locate the installed binary or ask for the intended Rex session. On macOS the app may bundle it at `/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex`.
-- Identify the intended session and anchor block, using `$REX_BLOCK` only when verified. For explicit targets inspect the session; never guess from focus.
-- On the worker host, run `pi --help` and `pi --list-models` (or append a search term). Choose exact provider/model IDs from the inventory; use the conductor's requested model per task. Do not silently substitute a model. If no specific model is requested, choose from configured options appropriate to the work.
-- Confirm the worker cwd and project trust requirements. Do not automatically approve untrusted resources or bypass sandbox/approval rules. Pi has the permissions of its host process; a pane is not a sandbox.
+| User names | Eligible route |
+| --- | --- |
+| GPT | Pi with verified ChatGPT subscription authentication |
+| Claude | Native Claude Code CLI with verified Claude subscription authentication |
+| Devin | Verified Devin subscription. Use Pi's `devin-cli` bridge for compatible read-only tasks and native Devin for workspace edits or tests that write artifacts. Eligible Devin models include GPT, Claude and Devin-native families. |
+| No provider | Prefer Devin. If it cannot serve the task or its allowance is exhausted, the conductor may choose and record a verified GPT or Claude subscription alternative. |
+
+Honor an explicitly named provider or model. Verify actual authentication and billing in the launch environment. Reserve premium models for work that benefits from them. If billing is unverified or launch would require separate token billing or overage, hold the launch and report the blocker. Keep global settings and authentication intact.
+
+Read the shipped [model-routing.yaml](references/model-routing.yaml), or a replacement catalog the user supplies. Use its ordered model tags and effort defaults with the [selection and discovery recipe](references/model-selection.md). File exploration defaults to SWE 2.1 at medium. Clear implementation also prefers SWE 2.1. Planning analysis and implementation with unresolved design choices prefer Sonnet, then GPT Sol. Architecture decisions stay with the conductor. Resolve exact IDs and supported effort using the live inventory on the worker host.
 
 ## Dispatch
 
-Choose execution mode:
-- Print mode for simple finite assignments.
-- JSON event mode for finite work requiring structured monitoring.
-- RPC mode for persistent workers that need programmatic model changes, steering, queued follow-ups, compaction or state inspection. Use the bundled transport and [RPC recipes](references/rpc.md); never treat raw terminal capture as the RPC protocol.
-- Interactive mode when a human needs the Pi TUI. 
-Use Code Mode on every worker where supported, with `--tools +codemode` (adds to configured tools rather than replacing them). If unsupported, report it and use ordinary tools; do not change global settings. Devin workers are the exception (see below).
+- Read the installed Rex guide with `rex __internal skill`. Use explicit session and anchor block IDs. Verify the target and cwd. Use the installed guide and command help if the Rex version differs. A pane shares the host's process permissions.
+- Create a private record per attempt with the brief, objective, deliverables, acceptance criteria, cwd, file ownership, allowed operations, time limits, harness, billing basis, task route, model tag, exact provider/model, effort and rationale. Record the Rex block ID and harness session ID, where available. Keep credentials out of briefs, arguments, Rex metadata and logs.
+- Use [worker recipes](references/workers.md) for finite Pi print or JSON jobs and interactive Pi workers. Use [RPC recipes](references/rpc.md) for persistent Pi workers needing steering, queued follow-ups, compaction or programmatic state checks. Use [Devin recipes](references/devin.md) or [Claude recipes](references/claude.md) for their authentication, discovery and launch specifics.
+- Launch finite workers through [run_worker.sh](scripts/run_worker.sh) for readable pane status, captured output and an atomic exit record. Use Pi Code Mode with `--tools +codemode` where supported. Omit it for the Devin bridge. Code Mode can batch independent tool calls. Sequence dependent operations.
+- Launch independent jobs without `--wait`, within user budget and provider concurrency limits. Use `rex run` for a separate tab when needed. Start dependent jobs after verifying prerequisites. Give concurrent writers disjoint files or separate approved worktrees. Keep shared schemas, lockfiles and migrations with the conductor. Honor host trust and permissions, and keep commits, pushes, deployments and production changes within the user's authorization.
 
-**Devin subagents.** When the user asks for Devin subagents, workers or models, use the `devin-cli` provider: `--model devin-cli/<family>` with the effort in `--thinking`. Follow [Devin recipes](references/devin.md) for the preflight, the model and effort table, kickoff commands and limits. These workers get text only (no Pi tools or Code Mode, so omit `--tools +codemode`), they cannot write files, and each turn is limited to 120 s. A wrong model ID or an exhausted Devin quota fails with an error that names the next step; follow it rather than retrying blindly.
+## Monitor, escalate and verify
 
-Example (variables are actual values chosen by the conductor):
+Track state, elapsed time, report, intended and observed model and effort, and token usage where the harness reports it. Label unknown usage or allowance as unavailable. Provider cost estimates and subscription charges are separate. For Pi, check structured completion and final assistant errors alongside process exit. Use the [session and event recipes](references/session-events.md) for exact resume, forks, context compaction and usage. Keep automatic compaction active and compact manually only at safe idle checkpoints.
 
-```sh
-rex split -b "$anchor" --split=right --focus=false --keep-open --json \
-  --cwd "$workdir" --label "$task_id" -- \
-  sh "$skill_dir/scripts/run_worker.sh" "$task_id" "$run_dir" -- \
-  pi --model "$provider/$model" --tools +codemode --print -- "$prompt"
-```
+Report rate limits, shared quota exhaustion, provider errors, permission failures, timeouts and insufficient results with evidence. Confirm process state and inspect partial writes before retrying. Respect a reported retry window, and avoid cycling through models that share an exhausted allowance. The conductor can retry, narrow the brief, change effort, select another eligible model or take over. Record the decision as a new attempt. Stop using a session if its effective model differs from the intended choice.
 
-`$skill_dir` is this skill's base directory (shown when the skill loads). Always launch finite (print or JSON) workers through `scripts/run_worker.sh`, never with a bare redirect such as `pi ... > log`, which leaves the pane blank. The wrapper keeps the pane readable for the user: a RUNNING banner ("do not close"), an elapsed-time line refreshed every 30 s, then `DONE` or `FAILED (exit N)` with "safe to close this pane" and the worker's output. It writes `stdout.txt`, `stderr.txt` and an atomic `exit` file to `$run_dir`; wait on the `exit` file (missing = still running or interrupted), not on pane text.
-
-Use `rex run` instead of `rex split` for a new tab when many workers would overcrowd a single tab. Save the returned `.block_ids[0]` per worker. Launch all independent jobs without `--wait` before waiting on any; cap concurrency to the user's budget and provider limits. Start dependent tasks only after their prerequisites are validated.
-
-Give each worker an explicit objective, scope, acceptance criteria, files it may touch, relevant project instructions, and report destination. Tell it to use codemode for independent reads/searches, safe parallel tool operations and concise aggregation; sequence dependent operations. No recursive delegation unless requested. Do not expose secrets in prompts, CLI arguments, Rex environment metadata or logs.
-
-For parallel edits, allocate disjoint file ownership or separate approved Git worktrees; prefer read-only parallel research/reviews. Coordinate shared schema, lockfile and migration changes centrally. Do not let workers commit, push, deploy or alter production unless the user authorized that action.
-
-## Session lifecycle
-
-Use distinct session IDs per worker. Resume exact sessions, never the most recent arbitrary session. Fork settled sessions when multiple workers need the same accumulated context; fork worktrees separately if edits overlap. Keep automatic compaction enabled; compact manually only at a safe idle checkpoint when context pressure warrants it, preserving decisions, constraints and unresolved work. See [session and event recipes](references/session-events.md).
-
-## Monitor and collect
-
-Track task ID, model, cwd, block ID, session ID (if used), report path and state. Inspect with `rex capture -b "$block" --trim --unwrap`; use bounded `rex wait --for 10m "$block"` for finite jobs. For RPC workers, wait for the session to settle and confirm state rather than waiting for the pane process to exit. A wait timeout is not proof of exit or failure. Check process/pane state and job evidence before retrying. Do not duplicate active work.
-
-Require a final report with status (done/partial/blocked), conclusions, files and line references, changes, test commands/results, and remaining blockers. Prefer durable per-worker reports and exit-status files for long jobs, rather than relying on terminal scrollback. See [worker recipes](references/workers.md) for logging, resumable sessions and interactive steering.
-
-Read reports, independently inspect changed files and test results, resolve conflicts, run integration checks, and present one consolidated answer. Keep panes available for user inspection unless asked to close them. Interrupt only your own runaway/cancelled jobs using the precise block ID.
-
+Treat a missing exit marker as unknown. Check Rex or RPC state before declaring a timeout or retrying. Require a report with done/partial/blocked status, conclusions, file and line evidence, changes, tests and blockers. Independently inspect the result, resolve conflicts and run integration checks. Preserve the panes for inspection and interrupt only your own cancelled or runaway jobs by explicit block ID.

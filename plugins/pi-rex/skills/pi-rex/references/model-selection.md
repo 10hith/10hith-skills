@@ -1,0 +1,23 @@
+# Model discovery and selection
+
+Use the catalog to rank eligible models before dispatch. Keep these decisions and any replanning in the conductor.
+
+## Discover in the launch environment
+
+Use the same worker host, cwd, login environment and project trust that the worker will use. Inspect trust-gated resources under the user's existing settings. Handle trust prompts through the harness's normal approval flow.
+
+- Pi. Check `pi --version`, `pi --help` and `pi --list-models`. A search argument can match loosely, so compare exact provider and model columns. Use a prompt-free [RPC discovery](rpc.md) session for `get_available_models` when the list lacks needed metadata. Read model fields such as `reasoning`, `thinkingLevelMap`, `contextWindow`, `maxTokens` and `input` where supplied. A mapping value of `null` excludes that level. Missing metadata calls for provider/model documentation or a prompt-free state check. Pi can clamp a requested effort, so verify the resulting level. A model without reasoning uses no explicit effort flag.
+- GPT subscription in Pi. Check the effective credential with `pi auth check --provider "$provider" --no-refresh --json` where supported. For the Codex route, require a ready subscription OAuth credential and verify any endpoint or credential overrides. Other GPT routes qualify only when their sign-in and billing are verified to use the existing ChatGPT subscription. Presence in the model list or a provider name alone does not establish billing. Avoid credential-printing commands and flags.
+- Devin and Claude. See [Devin](devin.md) and [Claude](claude.md) for their account catalogs, effort settings, permission profiles and proof of effective authentication.
+
+## Apply the catalog
+
+1. Choose a route from [model-routing.yaml](model-routing.yaml) by the acceptance criteria. A planning-analysis worker reasons about options and reports trade-offs. A routine implementation worker receives a settled approach. Use non-routine implementation when the worker must work out the approach. Use frontier routes only when complexity or risk warrants escalation.
+2. Filter candidates by provider and model authorization, verified subscription billing, tools, workspace permissions, context and output budget, and observable allowance. For an unspecified provider, try eligible Devin candidates first. Consider verified alternative subscriptions when Devin cannot serve the task. A model family's availability under one provider says nothing about its availability or billing under another.
+3. Within the eligible provider, read the route's `prefer` tags in order. Validate that each tag is defined and each default effort is a recognized label. A `family_pattern` is a regex on a single normalized catalog field. Compare each name, family, alias or ID separately after lowercasing, replacing runs of non-alphanumeric characters with a space, and trimming. A `capability` tag calls for a conductor judgment based on catalog metadata or documentation. Skip unavailable tags and unsupported providers. If a family changes name, edit its matcher once. A preferred tag never supplies the launch ID.
+4. Start from `default_effort` and choose the lowest supported effort that fits the task. Use medium for richer unit tests and high for demanding independent validation when justified. Prefer a different family on routes with `prefer_independent_family` when an eligible one can perform the review. Break ties using task fit, expected speed and token use, and available allowance. The conductor may depart from the tag order or effort default for a documented task-specific reason. If the provider will clamp a requested level, choose and record the actual supported level before sending the brief.
+5. Record the catalog route and tag, exact provider/model, effort and rationale before launching. If no eligible choice remains, report the reason. If a user supplies a replacement YAML, validate and use it under the same provider and billing rules. Reorder `prefer` lists to tune ranking without changing launch commands.
+
+Use a private run directory and keep the brief and attempt record alongside the logs. Give each attempt its own ID. Record requested and observed model/effort separately, plus cwd, block/session IDs, timestamps, status, report path, usage and error evidence where available. Record a missing signal as unavailable. Rediscover the affected route after a model rejection or catalog change before making a new selection.
+
+[Pi CLI](https://docs.pi.dev/latest/cli) · [Pi subscriptions](https://docs.pi.dev/latest/subscriptions) · [Pi RPC commands](https://docs.pi.dev/latest/rpc-commands)

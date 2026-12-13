@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pi-rex",
-  "version": "0.3.0",
-  "description": "Coordinate parallel Pi coding-agent workers in Rex terminal panes.",
+  "version": "0.4.0",
+  "description": "Choose subscription models and coordinate Pi, Devin and Claude Code workers in Rex terminal panes.",
   "author": {
     "name": "10hith",
     "url": "https://github.com/10hith"

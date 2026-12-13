@@ -1,7 +1,7 @@
 #!/bin/sh
-# Run one finite Pi worker and keep the pane's status readable by a human.
+# Run one finite worker and keep the pane's status readable by a human.
 #
-# Usage: run_worker.sh TASK_ID RUN_DIR -- pi [pi args...]
+# Usage: run_worker.sh TASK_ID RUN_DIR -- COMMAND [ARGS...]
 #
 # The pane shows:
 #   - a RUNNING banner (task, start time, where the output goes),
@@ -13,10 +13,10 @@ set -u
 task_id=$1; run_dir=$2; shift 2
 [ "${1:-}" = "--" ] && shift
 umask 077
-mkdir -p "$run_dir"
+mkdir -p "$run_dir" || exit 1
 start=$(date +%s)
 printf '\n=== %s: RUNNING since %s (do not close this pane) ===\n' "$task_id" "$(date '+%H:%M:%S')"
-printf 'Output: %s/stdout.txt  (Pi --print writes its reply only at the end)\n\n' "$run_dir"
+printf 'Output: %s/stdout.txt  (some modes write their reply only at the end)\n\n' "$run_dir"
 
 "$@" >"$run_dir/stdout.txt" 2>"$run_dir/stderr.txt" &
 pid=$!

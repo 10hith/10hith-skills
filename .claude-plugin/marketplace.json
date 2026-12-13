@@ -21,7 +21,7 @@
     {
       "name": "pi-rex",
       "source": "./plugins/pi-rex",
-      "description": "Coordinate parallel Pi coding-agent workers in Rex terminal panes.",
+      "description": "Choose subscription models and coordinate Pi, Devin and Claude Code workers in Rex terminal panes.",
       "category": "development"
     }
   ]
