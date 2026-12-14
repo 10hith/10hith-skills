@@ -2,22 +2,24 @@
 
 ## Finite structured jobs
 
-Open a Rex pane using the worker launch recipe in workers.md; replace its Pi command with:
+Use the finite launch recipe in [workers.md](workers.md), replacing its Pi command with the following. Omit effort for models without it and Code Mode for the Devin bridge. The wrapper writes the JSONL to `stdout.txt` and stderr separately. Use [RPC](rpc.md) for live control.
+
 ```sh
 pi --mode json --model "$provider/$model" --thinking "$effort" --tools +codemode \
   --session-id "$task_id" "@$prompt_file" "Complete the assignment in the attached brief."
 ```
-Retain the [finite worker wrapper](workers.md), which writes the JSONL stream to `stdout.txt` and keeps stderr separate. Omit effort for a model without effort control and omit Code Mode for the Devin bridge. Use RPC when live control is needed.
 
-Monitor a snapshot (last line may be incomplete while the process is writing):
+Snapshot monitor (the last line may be incomplete mid-write):
+
 ```sh
 jq -Rrc 'fromjson? | select(.type == "agent_settled" or .type == "tool_execution_end" or .type == "agent_end") | {type,toolName,isError,aborted,willRetry}' "$run_dir/stdout.txt"
 ```
-Retrieve authoritative assistant messages using `message_end`. Read each assistant message's provider, model, usage and `stopReason` or `errorMessage` where present. Distinguish usage reported by the model from unavailable values and provider estimates. Correlate tool execution with `toolCallId`. A failed tool call may be recovered later. Use `agent_settled` as the session-level settlement event on supported versions, or the installed version's documented completion signal. Verify the final assistant state, process exit (for finite jobs), report and acceptance criteria. Do not log sensitive tool output to shared locations. Reference: [JSON event stream](https://docs.pi.dev/latest/json).
+
+`message_end` carries the authoritative assistant messages: provider, model, usage, and `stopReason` or `errorMessage`. Separate model-reported usage from provider estimates and unavailable values. Match tool results by `toolCallId`; a failed tool call may be recovered later. Treat `agent_settled` (or the installed version's documented signal) as session settlement, then check the final assistant state, process exit, report and acceptance criteria. Keep sensitive tool output out of shared locations. [JSON event stream](https://docs.pi.dev/latest/json)
 
 ## Fork and resume
 
-Use a settled parent session file or exact ID (prefer an absolute file when working across directories). Give each fork a fresh child ID, explicit model and effort, correct cwd and isolated file ownership. Run each with Rex without waiting for the others.
+Fork from a settled parent session, preferably by absolute file path. Give each fork a fresh ID, explicit model and effort, the right cwd and disjoint file ownership, and launch each without waiting.
 
 ```sh
 rex split -s "$rex_session" -b "$anchor" --focus=false --keep-open --json \
@@ -28,10 +30,10 @@ rex split -s "$rex_session" -b "$anchor" --focus=false --keep-open --json \
     "@$prompt_file" "Complete the assignment in the attached brief."
 ```
 
-For RPC, pass the same fork/model/session flags to rpc_pane.py run and send the assignment via prompt. Do not combine --fork with --session, --continue, --resume or --no-session. A fork branches conversation history, not files, subprocesses or external state; explicitly tell the worker what changed in its filesystem and do not replay side effects from inherited context. Avoid inheriting sensitive context into workers with different authorization.
+For RPC, pass the same flags to `rpc_pane.py run` and send the assignment as a prompt. Never combine `--fork` with `--session`, `--continue`, `--resume` or `--no-session`. A fork copies conversation history only, not files or external state, so tell it what changed on disk and do not replay inherited side effects. Do not pass sensitive context to workers with different authorization.
 
-Resume a completed worker with `--session-id` and its original cwd/session directory. Explicitly pass the selected model and effort again and confirm both, using a prompt-free RPC handshake if there is any ambiguity. Never attach two processes to the same live session ID. Save task status and artifacts separately from Pi conversation state.
+Resume a finished worker with its `--session-id` and original cwd, re-passing and confirming model and effort (use a prompt-free RPC handshake if unsure). Never attach two processes to one live session. Keep task status and artifacts apart from conversation state.
 
 ## Compaction
 
-Leave automatic compaction active unless a task explicitly requires otherwise. Inspect contextUsage from get_session_stats in RPC. When approaching available context or after a completed stage, checkpoint findings to a report, wait until idle and send compact with preservation instructions. Read the returned summary and confirm it retains acceptance criteria, file paths, test results, decisions, blockers and outstanding steps; reintroduce missing constraints. Compaction consumes model tokens and does not free disk or undo changes. In interactive mode submit /compact with instructions at idle; a finite JSON worker can be resumed interactively or via RPC for manual compaction.
+Leave automatic compaction on. In RPC, watch `contextUsage` from `get_session_stats`. Near the limit, or after a finished stage, save findings to a report, wait for idle and send `compact` with preservation instructions. Check the summary keeps acceptance criteria, paths, test results, decisions, blockers and next steps, and restore anything missing. Compaction uses model tokens and does not undo changes. Interactively, submit `/compact` at idle. A finished JSON worker can be resumed interactively or over RPC to compact.

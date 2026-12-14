@@ -5,33 +5,49 @@ description: Choose subscription models and reasoning effort as a conductor, the
 
 # Conductor-led workers in Rex
 
-The conductor owns task decomposition, provider, model and effort selection, escalation and validation. A worker executes one bounded brief using the conductor's model selection. Recursive delegation requires an explicit user request.
+The conductor owns decomposition, provider/model/effort choice, escalation and validation. A worker executes one bounded brief. Recursive delegation needs an explicit user request.
 
-## Choose the worker
+## 1. Pick the provider
 
-| User names | Eligible route |
+| User names | Route |
 | --- | --- |
-| GPT | Pi with verified ChatGPT subscription authentication |
-| Claude | Native Claude Code CLI with verified Claude subscription authentication |
-| Devin | Verified Devin subscription. Use Pi's `devin-cli` bridge for compatible read-only tasks and native Devin for workspace edits or tests that write artifacts. Eligible Devin models include GPT, Claude and Devin-native families. |
-| No provider | Prefer Devin. If it cannot serve the task or its allowance is exhausted, the conductor may choose and record a verified GPT or Claude subscription alternative. |
+| GPT | Pi, verified ChatGPT subscription auth |
+| Claude | Native Claude Code, verified Claude subscription auth |
+| Devin | Verified Devin subscription. Pi `devin-cli` bridge for read-only work; native Devin for edits or tests that write files |
+| Nothing | Prefer Devin; if it cannot serve the task or its allowance is gone, record a verified GPT or Claude alternative |
 
-Honor an explicitly named provider or model. Verify actual authentication and billing in the launch environment. Reserve premium models for work that benefits from them. If billing is unverified or launch would require separate token billing or overage, hold the launch and report the blocker. Keep global settings and authentication intact.
+Honor named providers and models. Verify real auth and billing in the launch environment; if launch would need token billing or overage, hold and report. Keep global settings and auth untouched.
 
-Read the shipped [model-routing.yaml](references/model-routing.yaml), or a replacement catalog the user supplies. Use its ordered model tags and effort defaults with the [selection and discovery recipe](references/model-selection.md). File exploration defaults to SWE 2.1 at medium. Clear implementation also prefers SWE 2.1. Planning analysis and implementation with unresolved design choices prefer Sonnet, then GPT Sol. Architecture decisions stay with the conductor. Resolve exact IDs and supported effort using the live inventory on the worker host.
+## 2. Pick the model and effort
 
-## Dispatch
+Read [model-routing.yaml](references/model-routing.yaml) (or the user's replacement), then follow [model-selection.md](references/model-selection.md). Resolve exact IDs and supported effort from the live inventory. Defaults: exploration, docs, routine edits and unit tests use SWE 2.1; planning and open-ended implementation use Sonnet, then GPT Sol; architecture stays with the conductor. Use the lowest effort that fits.
 
-- Read the installed Rex guide with `rex __internal skill`. Use explicit session and anchor block IDs. Verify the target and cwd. Use the installed guide and command help if the Rex version differs. A pane shares the host's process permissions.
-- Create a private record per attempt with the brief, objective, deliverables, acceptance criteria, cwd, file ownership, allowed operations, time limits, harness, billing basis, task route, model tag, exact provider/model, effort and rationale. Record the Rex block ID and harness session ID, where available. Keep credentials out of briefs, arguments, Rex metadata and logs.
-- Use [worker recipes](references/workers.md) for finite Pi print or JSON jobs and interactive Pi workers. Use [RPC recipes](references/rpc.md) for persistent Pi workers needing steering, queued follow-ups, compaction or programmatic state checks. Use [Devin recipes](references/devin.md) or [Claude recipes](references/claude.md) for their authentication, discovery and launch specifics.
-- Launch finite workers through [run_worker.sh](scripts/run_worker.sh) for readable pane status, captured output and an atomic exit record. Use Pi Code Mode with `--tools +codemode` where supported. Omit it for the Devin bridge. Code Mode can batch independent tool calls. Sequence dependent operations.
-- Launch independent jobs without `--wait`, within user budget and provider concurrency limits. Use `rex run` for a separate tab when needed. Start dependent jobs after verifying prerequisites. Give concurrent writers disjoint files or separate approved worktrees. Keep shared schemas, lockfiles and migrations with the conductor. Honor host trust and permissions, and keep commits, pushes, deployments and production changes within the user's authorization.
+## 3. Write the brief
 
-## Monitor, escalate and verify
+Use [brief-template.md](references/brief-template.md). It sets the objective, ownership, limits and a hard report-size cap. Put shared context in the brief once. Prefer one worker over several that would re-read the same files.
 
-Track state, elapsed time, report, intended and observed model and effort, and token usage where the harness reports it. Label unknown usage or allowance as unavailable. Provider cost estimates and subscription charges are separate. For Pi, check structured completion and final assistant errors alongside process exit. Use the [session and event recipes](references/session-events.md) for exact resume, forks, context compaction and usage. Keep automatic compaction active and compact manually only at safe idle checkpoints.
+## 4. Launch
 
-Report rate limits, shared quota exhaustion, provider errors, permission failures, timeouts and insufficient results with evidence. Confirm process state and inspect partial writes before retrying. Respect a reported retry window, and avoid cycling through models that share an exhausted allowance. The conductor can retry, narrow the brief, change effort, select another eligible model or take over. Record the decision as a new attempt. Stop using a session if its effective model differs from the intended choice.
+Read the installed Rex guide (`rex __internal skill`); use explicit session and anchor block IDs and verify cwd. Then read only the recipe for your route:
 
-Treat a missing exit marker as unknown. Check Rex or RPC state before declaring a timeout or retrying. Require a report with done/partial/blocked status, conclusions, file and line evidence, changes, tests and blockers. Independently inspect the result, resolve conflicts and run integration checks. Preserve the panes for inspection and interrupt only your own cancelled or runaway jobs by explicit block ID.
+| Route | Read |
+| --- | --- |
+| Pi finite job (print/JSON) or interactive | [workers.md](references/workers.md) |
+| Pi persistent, steering, follow-ups, compaction | [rpc.md](references/rpc.md) |
+| Native Devin or Devin bridge | [devin.md](references/devin.md) |
+| Native Claude Code | [claude.md](references/claude.md) |
+| Resume, fork, JSON events, usage, compaction | [session-events.md](references/session-events.md) |
+
+Finite workers run through [run_worker.sh](scripts/run_worker.sh). Launch independent jobs without `--wait`, within budget and rate limits. Concurrent writers get disjoint files or separate approved worktrees; shared schemas, lockfiles and migrations stay with the conductor. Commits, pushes and deployments need user authorization. Keep credentials out of briefs, arguments, Rex metadata and logs.
+
+## 5. Monitor
+
+Do not poll with `rex capture`. Wait for the atomic `exit` file (or RPC `agent_settled`), then read only the report file. A missing exit file means unknown: check Rex or RPC state before declaring a timeout or retrying. Pi: check structured completion and final assistant errors as well as exit code. Track elapsed time and usage where reported; label unknown values unavailable. Stop a session whose effective model differs from the intended one.
+
+## 6. Verify and escalate
+
+Require a report with status (done/partial/blocked), conclusions, `path:line` evidence, changes, tests and blockers. Spot-check from that evidence and the test output; do a full re-read only for risky changes. Run integration checks and resolve conflicts.
+
+On rate limits, quota exhaustion, provider or permission errors, timeouts or weak results: report evidence, confirm process state, inspect partial writes, respect retry windows, and avoid cycling models that share an allowance. Then retry, narrow the brief, change effort or model, or take over, recording each as a new attempt. Use a different model family for independent review only where the route asks for it and the change is risky (auth, migrations, public APIs, security). Keep panes for inspection; interrupt only your own jobs by explicit block ID.
+
+Keep a private record per attempt: brief, route, tag, exact provider/model, effort, cwd, block and session IDs, status. More detail is in model-selection.md.
