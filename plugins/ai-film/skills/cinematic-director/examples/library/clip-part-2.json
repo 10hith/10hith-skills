@@ -1,0 +1,45 @@
+{
+  "study": {
+    "version": 1,
+    "id": "made-up-clip",
+    "source": {
+      "kind": "youtube",
+      "locator": "https://youtu.be/madeUpClip1",
+      "title": "Made-up example, not a real video"
+    },
+    "access": {
+      "mode": "sampled_previews",
+      "timestamps": "approximate",
+      "audio": "unknown"
+    },
+    "media": {
+      "duration_s": 40
+    },
+    "reviewed": [
+      {
+        "range_s": [
+          18,
+          30
+        ],
+        "note": "Previews"
+      }
+    ],
+    "gaps": [],
+    "scenes": [],
+    "beats": [],
+    "shots": [],
+    "observations": [
+      {
+        "topic": "acting",
+        "range_s": [
+          19,
+          24
+        ],
+        "seen": "One of them turns back and looks at the chair.",
+        "confidence": "medium"
+      }
+    ]
+  },
+  "patterns": [],
+  "abilities": []
+}

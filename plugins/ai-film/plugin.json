@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-film",
+  "version": "0.1.0",
+  "description": "Plan, generate, review and edit short films made with AI video models.",
+  "author": {
+    "name": "10hith",
+    "url": "https://github.com/10hith"
+  },
+  "homepage": "https://github.com/10hith/10hith-skills/tree/main/plugins/ai-film",
+  "repository": "https://github.com/10hith/10hith-skills",
+  "license": "MIT",
+  "keywords": [
+    "film",
+    "ai-video",
+    "storyboard",
+    "previz",
+    "video-editing"
+  ]
+}

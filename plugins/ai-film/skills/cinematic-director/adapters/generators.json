@@ -1,0 +1,4 @@
+{
+  "generic": {"style": "prose", "max_chars": null, "guide": "adapters/generic-video.md"},
+  "muse": {"style": "sections", "max_chars": 3500, "guide": "adapters/muse.md"}
+}

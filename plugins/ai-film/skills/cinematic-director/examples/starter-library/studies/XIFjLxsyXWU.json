@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "XIFjLxsyXWU",
+  "source": {
+    "kind": "youtube",
+    "locator": "https://youtu.be/XIFjLxsyXWU"
+  },
+  "access": {
+    "mode": "sampled_previews",
+    "timestamps": "approximate",
+    "audio": "unknown",
+    "note": "Copied from the owner's skill brief of 2026-12-26. The video was not opened again when this study was made."
+  },
+  "reviewed": [
+    {
+      "range_s": [
+        56,
+        64
+      ],
+      "note": "Sampled previews only"
+    }
+  ],
+  "gaps": [
+    {
+      "range_s": [
+        0,
+        56
+      ],
+      "note": "Not reviewed"
+    }
+  ],
+  "scenes": [],
+  "beats": [],
+  "shots": [],
+  "observations": [
+    {
+      "topic": "blocking",
+      "range_s": [
+        56,
+        64
+      ],
+      "seen": "One character stays near the mast while another increasingly overlaps him. Both faces become visible together again.",
+      "interpretation": "Shrinking personal space can make a confident performance feel intrusive. Giving the listener's face back makes the reaction readable.",
+      "confidence": "medium"
+    },
+    {
+      "topic": "camera",
+      "range_s": [
+        56,
+        64
+      ],
+      "seen": "The background looks similar across the previews.",
+      "alternatives": [
+        "locked camera",
+        "slow push or drift too small to see in previews",
+        "a cut to a similar angle"
+      ],
+      "confidence": "unverified",
+      "unknown": "Whether the camera moves, and whether this is one shot"
+    }
+  ]
+}

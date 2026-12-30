@@ -1,0 +1,94 @@
+{
+  "title": "Change: a proposal to change established cards. Preview, then apply with the owner's words",
+  "type": "object",
+  "required": [
+    "version",
+    "action",
+    "why"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "action": {
+      "enum": [
+        "edit",
+        "status",
+        "merge",
+        "split",
+        "restore"
+      ]
+    },
+    "why": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "card": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(@[1-9][0-9]*)?$"
+    },
+    "set": {
+      "type": "object"
+    },
+    "add": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "active",
+        "deprecated",
+        "obsolete"
+      ]
+    },
+    "replaced_by": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "why_it_fits": {
+      "type": "string",
+      "minLength": 1
+    },
+    "keep": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*@[1-9][0-9]*$"
+    },
+    "drop": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*@[1-9][0-9]*$"
+    },
+    "into": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object"
+      }
+    },
+    "criteria": {
+      "type": "string",
+      "minLength": 1
+    },
+    "to": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "supporting": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "contradicting": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

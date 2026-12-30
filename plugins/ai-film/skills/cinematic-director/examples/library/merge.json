@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "action": "merge",
+  "keep": "drawn-cue@1",
+  "drop": "world-cue@1",
+  "why": "Example: the two turned out to be one mechanism"
+}

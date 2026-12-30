@@ -1,0 +1,22 @@
+{
+  "editor": "Previz Dashboard",
+  "path": "$PREVIZ_DASHBOARD, else ~/misc/previz-dashboard",
+  "authority": ["CLAUDE.md", "API.md"],
+  "input": "projects/NAME/sequence.cpp. There is no JSON import; cine.py writes the C++",
+  "units": "metres, seconds, degrees; X right, Y up, Z toward the flat blockout's camera",
+  "timebase": "whole frames, whole fps",
+  "supported": {
+    "node_types": ["proxy", "block", "polyline"],
+    "properties": ["xy", "offset", "visible", "pose", "gaze"],
+    "curves": ["step", "linear", "ease_in", "ease_out", "ease_in_out", "back", "overshoot"],
+    "camera": ["locked"]
+  },
+  "drawn_by_overlay_instead": {"node_types": ["polyline", "circle", "burst", "label", "block"], "properties": ["opacity", "trim_end", "scale"], "reason": "the engine's triangles have no transparency"},
+  "unsupported": {
+    "camera moves": "stage the shot by hand with the skill previz-blockout",
+    "other curves": "write the sampled values as linear keys",
+    "fractional fps": "plan in whole fps and convert at the end",
+    "walking, contact, cloth": "previz-blockout for stand-ins, character-movement for finished characters"
+  },
+  "tested": "2026-12-26: two shots, 96 and 60 frames, rendered at 960x540 through ./previz render in a temporary copy"
+}

@@ -1,0 +1,171 @@
+{
+  "title": "Words: the agreed labels of a library, in groups, each with its similar words",
+  "type": "object",
+  "required": [
+    "version",
+    "groups"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "groups": {
+      "type": "object",
+      "required": [
+        "feeling",
+        "moment",
+        "technique",
+        "setting"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "feeling": {
+          "$ref": "#/$defs/group"
+        },
+        "moment": {
+          "$ref": "#/$defs/group"
+        },
+        "technique": {
+          "$ref": "#/$defs/group"
+        },
+        "setting": {
+          "$ref": "#/$defs/group"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "group": {
+      "type": "object",
+      "required": [
+        "about",
+        "words"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "also": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "state": {
+          "enum": [
+            "proposed",
+            "declined"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "new": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feeling": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "moment": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "technique": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "setting": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feeling": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "moment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "technique": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "setting": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cast": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

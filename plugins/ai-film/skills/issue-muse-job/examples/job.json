@@ -1,0 +1,50 @@
+{
+  "title": "Ninja Loan v005",
+  "model": "Muse Video 2",
+  "kind": "Video",
+  "size": [
+    1920,
+    1080
+  ],
+  "frames": 204,
+  "fps": 24,
+  "sound": "native",
+  "prompt": "prompt.txt",
+  "srt": "../ninja-loan-v005.srt",
+  "references": [
+    {
+      "slot": "@Image1",
+      "file": "../../../art/refs/01-cast.png",
+      "role": "identity and wardrobe of the five people"
+    },
+    {
+      "slot": "@Image2",
+      "file": "../../../art/refs/02-bar.png",
+      "role": "bar, furniture and lighting"
+    },
+    {
+      "slot": "@Image3",
+      "file": "../../../art/refs/03-props.png",
+      "role": "table, pendant, glasses and notebook"
+    },
+    {
+      "slot": "@Image4",
+      "file": "../../../art/refs/04-expressions.png",
+      "role": "expressions, Vince above and Daniel below, left to right"
+    },
+    {
+      "slot": "@Video1",
+      "file": "../../../out/v005-picture.mp4",
+      "role": "silent blockout, camera, cuts, positions and timing only, never its look"
+    },
+    {
+      "slot": "@Audio1",
+      "file": "../ninja-loan-v005.wav",
+      "role": "rhythm, pauses and delivery only, not the final sound"
+    }
+  ],
+  "notes": [
+    "Subtitle cues 1, 2 and 4 are Vince. Cue 3 is Daniel. No speech after 6.381 seconds."
+  ],
+  "output": "../../../out/ninja-loan-muse-v005-take01.mp4"
+}

@@ -7,6 +7,12 @@
   "description": "10hith's agent plugins. Each plugin is installed separately.",
   "plugins": [
     {
+      "name": "ai-film",
+      "source": "./plugins/ai-film",
+      "description": "Plan, generate, review and edit short films made with AI video models.",
+      "category": "productivity"
+    },
+    {
       "name": "herdr-cli",
       "source": "./plugins/herdr-cli",
       "description": "Inspect Herdr panes and coordinate parallel subagents in separate panes.",

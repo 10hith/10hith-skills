@@ -1,0 +1,761 @@
+{
+  "version": 1,
+  "film": "repair",
+  "title": "The loose connector",
+  "fps": [
+    24,
+    1
+  ],
+  "canvas": [
+    1920,
+    1080
+  ],
+  "look": "Warm workshop, soft morning light, tactile sculpted 3D animation.",
+  "assumptions": [
+    "An authored exercise, not an observation of any film.",
+    "The supervisor is never seen; only the robot's glance shows where they stand.",
+    "Lens and sizes are chosen for the flat blockout.",
+    "Pose names are stand-in poses. The finished performance belongs to character-acting or to the video model."
+  ],
+  "registry": {
+    "robot": {
+      "kind": "character",
+      "description": "a small maintenance robot with a round head and one long arm",
+      "colour": "#ff8a00",
+      "colour_name": "orange",
+      "size": [
+        0.13,
+        0.56
+      ],
+      "poses": {
+        "working": {
+          "lean": -10,
+          "height": 0.96
+        },
+        "freeze": {
+          "lean": 0,
+          "height": 1.03
+        },
+        "reach": {
+          "lean": -16,
+          "height": 0.95,
+          "hand": "plug"
+        },
+        "hide": {
+          "lean": -4,
+          "height": 0.95,
+          "hand": "plug"
+        },
+        "guilty_hold": {
+          "lean": 7,
+          "height": 0.86
+        }
+      },
+      "gazes": {
+        "bench": [
+          0.74,
+          0.98
+        ],
+        "offscreen_left": [
+          -0.2,
+          0.4
+        ]
+      }
+    },
+    "plug": {
+      "kind": "prop",
+      "description": "a loose cable connector",
+      "colour": "#0966ff",
+      "colour_name": "blue",
+      "size": [
+        0.045,
+        0.07
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "workshop",
+      "place": "A small repair workshop, one bench",
+      "summary": "A robot finds its own mistake and hides it."
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "scene": "workshop",
+      "objective": "The robot wants to finish its work.",
+      "obstacle": "Something has stopped working, and it does not know why.",
+      "information_change": "The viewer finds the loose connector; a moment later so does the robot.",
+      "emotions": {
+        "robot": [
+          "absorbed",
+          "alarmed"
+        ]
+      },
+      "audience": "Ahead of the robot, waiting for it to notice.",
+      "attention": [
+        "cable",
+        "connector",
+        "robot's eyes"
+      ],
+      "needs": [
+        "discovery",
+        "invisible cause"
+      ],
+      "patterns": [
+        "cue-then-face"
+      ],
+      "pattern_reason": "The cause cannot be seen by itself, and the reaction needs a clean frame."
+    },
+    {
+      "id": "b2",
+      "scene": "workshop",
+      "objective": "The robot wants nobody to know.",
+      "obstacle": "The supervisor is just outside the frame.",
+      "information_change": "The viewer learns that the robot hides its mistakes.",
+      "emotions": {
+        "robot": [
+          "alarmed",
+          "guilty"
+        ]
+      },
+      "audience": "Amused, and a little on its side.",
+      "attention": [
+        "robot's hand",
+        "connector",
+        "robot's eyes"
+      ],
+      "patterns": [],
+      "pattern_reason": "One plain gesture in a steady frame needs no pattern."
+    },
+    {
+      "id": "b3",
+      "scene": "workshop",
+      "objective": "The robot wants to look innocent.",
+      "obstacle": "Its own eyes.",
+      "information_change": "The viewer sees that it cannot keep the secret.",
+      "emotions": {
+        "robot": [
+          "guilty",
+          "caught"
+        ]
+      },
+      "audience": "Expects it to be found out.",
+      "attention": [
+        "robot's eyes",
+        "bare cable end",
+        "robot's eyes"
+      ],
+      "patterns": [],
+      "pattern_reason": "cue-then-face was considered; here the gaze itself is the cue."
+    }
+  ],
+  "shots": [
+    {
+      "id": "repair_04",
+      "beats": [
+        "b1",
+        "b2"
+      ],
+      "frames": 96,
+      "reason": "The whole joke needs one uncut view: cause, discovery and cover-up share one frame.",
+      "learns": "The robot's own cable is unplugged, and it would rather hide that than say so.",
+      "camera_sees": "A small maintenance robot behind a workbench on the right. A cable lies along the bench from the left edge to a loose connector near the middle.",
+      "camera": {
+        "mode": "locked",
+        "framing": "medium shot",
+        "lens_mm": 35,
+        "why": "Only the cue and the robot may move."
+      },
+      "composition": "Robot on the right third, connector just right of the middle, open space at the left for the cue and the glance.",
+      "cast": [
+        "robot",
+        "plug"
+      ],
+      "blocking": "The robot stays behind the bench and faces left. Only its arm crosses to the connector and back.",
+      "events": [
+        {
+          "frame": 0,
+          "who": "robot",
+          "does": "The robot works at the bench, eyes down on its work.",
+          "layer": "performance"
+        },
+        {
+          "frame": 6,
+          "who": "trace",
+          "does": "A fault runs along the cable to the connector, arriving at frame 24.",
+          "layer": "graphic"
+        },
+        {
+          "frame": 24,
+          "who": "ring",
+          "does": "One pulse lands on the connector and fades by frame 35.",
+          "layer": "graphic"
+        },
+        {
+          "frame": 29,
+          "who": "robot",
+          "does": "Its eyes slide to the loose connector.",
+          "layer": "performance"
+        },
+        {
+          "frame": 36,
+          "who": "robot",
+          "does": "It sits bolt upright and freezes.",
+          "layer": "performance"
+        },
+        {
+          "frame": 48,
+          "who": "robot",
+          "does": "Its arm reaches over and closes on the connector.",
+          "layer": "performance"
+        },
+        {
+          "frame": 60,
+          "who": "robot",
+          "does": "It draws the connector across and slips it out of sight behind its body.",
+          "layer": "performance"
+        },
+        {
+          "frame": 72,
+          "who": "robot",
+          "does": "It shrinks, shoulders drawn in. Only its eyes move, towards someone offscreen left. It holds this guilty pose to the end.",
+          "layer": "performance"
+        }
+      ],
+      "graphics": {
+        "purpose": "Explain an invisible process: the fault cannot be seen, and the viewer must find the cause before the robot does.",
+        "items": [
+          {
+            "node": "trace",
+            "technique": "path-trace",
+            "arrives": 24,
+            "clear_by": 34,
+            "words": [
+              "fault",
+              "glow",
+              "spark"
+            ],
+            "fallback": "The cable is straight, so move the end point of a plain line."
+          },
+          {
+            "node": "ring",
+            "technique": "attention-pulse",
+            "arrives": 24,
+            "clear_by": 35,
+            "words": [
+              "pulse",
+              "halo"
+            ],
+            "fallback": "Leave it out; the line ending on the connector is enough."
+          }
+        ]
+      },
+      "constraints": {
+        "fixed": [
+          "The camera never moves",
+          "The robot stays on the right",
+          "The connector lies still until the hand takes it",
+          "The cable and bench stay clearly visible until the hand moves"
+        ],
+        "flexible": [
+          "Design of the bench and the room",
+          "Small working gestures at the start"
+        ]
+      },
+      "continuity": {
+        "in": {
+          "robot": {
+            "side": "right",
+            "pose": "working",
+            "gaze": "bench"
+          },
+          "plug": {
+            "visible": true,
+            "side": "centre"
+          }
+        },
+        "out": {
+          "robot": {
+            "side": "right",
+            "pose": "guilty_hold",
+            "gaze": "offscreen_left"
+          },
+          "plug": {
+            "visible": false,
+            "held_by": "robot"
+          }
+        },
+        "changes": []
+      },
+      "nodes": [
+        {
+          "id": "robot",
+          "type": "proxy",
+          "xy": [
+            0.7,
+            0.46
+          ],
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "bench",
+          "type": "block",
+          "xy": [
+            0.5,
+            0.86
+          ],
+          "size": [
+            1.0,
+            0.28
+          ],
+          "colour": "#8f8f8f",
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "cable",
+          "type": "polyline",
+          "points": [
+            [
+              0.1,
+              0.68
+            ],
+            [
+              0.35,
+              0.68
+            ],
+            [
+              0.54,
+              0.68
+            ]
+          ],
+          "width_px": 14,
+          "colour": "#5a5a5a",
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "plug",
+          "type": "proxy",
+          "xy": [
+            0.54,
+            0.68
+          ],
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "trace",
+          "type": "polyline",
+          "points": [
+            [
+              0.1,
+              0.68
+            ],
+            [
+              0.35,
+              0.68
+            ],
+            [
+              0.54,
+              0.68
+            ]
+          ],
+          "passes": [
+            "review",
+            "composite"
+          ],
+          "width_px": 10,
+          "colour": "#ff1f5a"
+        },
+        {
+          "id": "ring",
+          "type": "circle",
+          "radius_px": 46,
+          "passes": [
+            "review",
+            "composite"
+          ],
+          "width_px": 8,
+          "anchor": "plug",
+          "colour": "#ff1f5a"
+        },
+        {
+          "id": "guide",
+          "type": "label",
+          "text": "Look here",
+          "xy": [
+            0.54,
+            0.59
+          ],
+          "passes": [
+            "review"
+          ],
+          "colour": "#111111"
+        }
+      ],
+      "tracks": [
+        {
+          "target": "trace",
+          "property": "trim_end",
+          "curve": "linear",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              24,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "trace",
+          "property": "opacity",
+          "curve": "linear",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              34,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "ring",
+          "property": "opacity",
+          "curve": "linear",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              24,
+              0
+            ],
+            [
+              27,
+              1
+            ],
+            [
+              35,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "ring",
+          "property": "scale",
+          "curve": "ease_out",
+          "keys": [
+            [
+              24,
+              0.6
+            ],
+            [
+              35,
+              1.4
+            ]
+          ]
+        },
+        {
+          "target": "robot",
+          "property": "gaze",
+          "curve": "step",
+          "keys": [
+            [
+              0,
+              "bench"
+            ],
+            [
+              29,
+              "plug"
+            ],
+            [
+              72,
+              "offscreen_left"
+            ]
+          ]
+        },
+        {
+          "target": "robot",
+          "property": "pose",
+          "curve": "step",
+          "keys": [
+            [
+              0,
+              "working"
+            ],
+            [
+              36,
+              "freeze"
+            ],
+            [
+              48,
+              "reach"
+            ],
+            [
+              60,
+              "hide"
+            ],
+            [
+              72,
+              "guilty_hold"
+            ]
+          ]
+        },
+        {
+          "target": "plug",
+          "property": "xy",
+          "curve": "ease_in_out",
+          "keys": [
+            [
+              0,
+              [
+                0.54,
+                0.68
+              ]
+            ],
+            [
+              60,
+              [
+                0.54,
+                0.68
+              ]
+            ],
+            [
+              72,
+              [
+                0.73,
+                0.62
+              ]
+            ]
+          ]
+        },
+        {
+          "target": "plug",
+          "property": "visible",
+          "curve": "step",
+          "keys": [
+            [
+              0,
+              true
+            ],
+            [
+              72,
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair_05",
+      "beats": [
+        "b3"
+      ],
+      "frames": 60,
+      "reason": "After the cover-up the viewer wants to know whether it worked.",
+      "learns": "The robot cannot keep its own secret.",
+      "camera_sees": "The same robot, nearer, still on the right behind the bench. The connector's place on the bench is empty and the cable ends in mid-bench.",
+      "camera": {
+        "mode": "locked",
+        "framing": "medium close shot",
+        "lens_mm": 35,
+        "why": "Closer, because now only the eyes act."
+      },
+      "composition": "Robot on the right, larger. The bare end of the cable points at it from the left.",
+      "cast": [
+        "robot"
+      ],
+      "blocking": "The robot does not move its body. The hidden connector stays behind it.",
+      "events": [
+        {
+          "frame": 0,
+          "who": "robot",
+          "does": "The robot holds its guilty pose and watches the person offscreen left.",
+          "layer": "performance"
+        },
+        {
+          "frame": 24,
+          "who": "robot",
+          "does": "For a moment its eyes flick down to the bare cable end.",
+          "layer": "performance"
+        },
+        {
+          "frame": 36,
+          "who": "robot",
+          "does": "They dart back to the person offscreen left, and it holds very still.",
+          "layer": "performance"
+        }
+      ],
+      "graphics": {
+        "purpose": "None. The eyes do all the work, and anything drawn would compete with them.",
+        "items": []
+      },
+      "constraints": {
+        "fixed": [
+          "The camera never moves",
+          "The robot stays on the right and looks left",
+          "The connector stays hidden behind the robot"
+        ],
+        "flexible": [
+          "How the robot shows that it is holding its breath"
+        ]
+      },
+      "continuity": {
+        "in": {
+          "robot": {
+            "side": "right",
+            "pose": "guilty_hold",
+            "gaze": "offscreen_left"
+          },
+          "plug": {
+            "visible": false,
+            "held_by": "robot"
+          }
+        },
+        "out": {
+          "robot": {
+            "side": "right",
+            "pose": "guilty_hold",
+            "gaze": "offscreen_left"
+          },
+          "plug": {
+            "visible": false,
+            "held_by": "robot"
+          }
+        },
+        "changes": []
+      },
+      "nodes": [
+        {
+          "id": "robot",
+          "type": "proxy",
+          "xy": [
+            0.68,
+            0.42
+          ],
+          "passes": [
+            "review",
+            "conditioning"
+          ],
+          "size": [
+            0.2,
+            0.86
+          ]
+        },
+        {
+          "id": "bench",
+          "type": "block",
+          "xy": [
+            0.5,
+            0.92
+          ],
+          "size": [
+            1.0,
+            0.28
+          ],
+          "colour": "#8f8f8f",
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "cable",
+          "type": "polyline",
+          "points": [
+            [
+              0,
+              0.74
+            ],
+            [
+              0.45,
+              0.74
+            ]
+          ],
+          "width_px": 26,
+          "colour": "#5a5a5a",
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "cable_end",
+          "type": "block",
+          "xy": [
+            0.46,
+            0.74
+          ],
+          "size": [
+            0.025,
+            0.05
+          ],
+          "colour": "#404040",
+          "passes": [
+            "review",
+            "conditioning"
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "target": "robot",
+          "property": "pose",
+          "curve": "step",
+          "keys": [
+            [
+              0,
+              "guilty_hold"
+            ]
+          ]
+        },
+        {
+          "target": "robot",
+          "property": "gaze",
+          "curve": "step",
+          "keys": [
+            [
+              0,
+              "offscreen_left"
+            ],
+            [
+              24,
+              "cable_end"
+            ],
+            [
+              36,
+              "offscreen_left"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

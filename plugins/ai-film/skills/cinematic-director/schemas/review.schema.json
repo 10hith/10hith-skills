@@ -1,0 +1,21 @@
+{
+  "title": "Review: findings on one revision of one shot",
+  "type": "object",
+  "required": ["version", "shot", "revision", "looked_at", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "shot": {"type": "string"},
+    "revision": {"type": "string", "pattern": "^r[0-9]{3}$"},
+    "looked_at": {"type": "string", "minLength": 1},
+    "not_checked": {"type": "string"},
+    "findings": {"type": "array", "items": {
+      "type": "object", "required": ["expected", "seen", "severity", "remedy", "rerun"], "additionalProperties": false,
+      "properties": {
+        "frame": {"type": "integer", "minimum": 0},
+        "expected": {"type": "string", "minLength": 1}, "seen": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["ok", "minor", "major", "blocking"]},
+        "remedy": {"type": "string"},
+        "rerun": {"enum": ["none", "plan", "timeline", "blockout", "generation", "composite"]}}}}
+  }
+}

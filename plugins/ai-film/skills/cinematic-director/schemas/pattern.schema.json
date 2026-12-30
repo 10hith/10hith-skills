@@ -1,0 +1,281 @@
+{
+  "title": "Pattern: one reusable way to stage a change of feeling or knowledge",
+  "type": "object",
+  "required": [
+    "version",
+    "id",
+    "summary",
+    "origin",
+    "triggers",
+    "requires",
+    "cast_min",
+    "change",
+    "sequence",
+    "invariant",
+    "graphics",
+    "avoid",
+    "evidence"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "enum": [
+        "observed",
+        "authored"
+      ]
+    },
+    "triggers": {
+      "$ref": "#/$defs/words"
+    },
+    "requires": {
+      "$ref": "#/$defs/words"
+    },
+    "cast_min": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "change": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "$ref": "#/$defs/words"
+    },
+    "invariant": {
+      "type": "string",
+      "minLength": 1
+    },
+    "camera": {
+      "type": "string"
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "graphics": {
+      "type": "string"
+    },
+    "avoid": {
+      "$ref": "#/$defs/words"
+    },
+    "variations": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "object"
+        ],
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "when": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "proposed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "range_s",
+          "mode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "range_s": {
+            "$ref": "study.schema.json#/$defs/range"
+          },
+          "mode": {
+            "$ref": "study.schema.json#/properties/access/properties/mode"
+          },
+          "supports": {
+            "enum": [
+              "yes",
+              "against"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "exercise": {
+      "type": "string"
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "camera": {
+          "type": "array",
+          "items": {
+            "$ref": "timeline.schema.json#/$defs/camera/properties/mode"
+          }
+        },
+        "graphics": {
+          "enum": [
+            "required",
+            "optional",
+            "none"
+          ]
+        },
+        "setting": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "editor": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "reaction": {
+      "type": "string"
+    },
+    "continuity_risks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "failure_modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "$ref": "timeline.schema.json#/$defs/id"
+      }
+    },
+    "replaced_by": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "alias_of": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "split_into": {
+      "type": "array",
+      "items": {
+        "$ref": "timeline.schema.json#/$defs/id"
+      }
+    },
+    "split_criteria": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lifecycle": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "by",
+          "to",
+          "why"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replaced_by": {
+            "$ref": "timeline.schema.json#/$defs/id"
+          },
+          "alias_of": {
+            "$ref": "timeline.schema.json#/$defs/id"
+          }
+        }
+      }
+    },
+    "labels": {
+      "$ref": "words.schema.json#/$defs/labels"
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "x-unknown": "warn"
+}

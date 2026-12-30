@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "revision": 1,
+  "groups": {
+    "feeling": {
+      "about": "What a character or the audience feels",
+      "words": {
+        "dread": {
+          "also": [
+            "fear",
+            "terror",
+            "horror",
+            "foreboding"
+          ]
+        },
+        "worry": {
+          "also": [
+            "anxiety",
+            "unease",
+            "nervousness"
+          ]
+        },
+        "suspense": {
+          "also": [
+            "tension"
+          ]
+        },
+        "intimidation": {
+          "also": [
+            "menace",
+            "dominance",
+            "bullying"
+          ]
+        },
+        "awkwardness": {
+          "also": [
+            "embarrassment",
+            "discomfort"
+          ]
+        },
+        "guilt": {
+          "also": [
+            "shame",
+            "remorse"
+          ]
+        },
+        "anger": {
+          "also": [
+            "rage",
+            "fury"
+          ]
+        },
+        "sadness": {
+          "also": [
+            "grief",
+            "sorrow",
+            "loneliness"
+          ]
+        },
+        "relief": {},
+        "joy": {
+          "also": [
+            "happiness",
+            "delight"
+          ]
+        },
+        "wonder": {
+          "also": [
+            "awe",
+            "amazement"
+          ]
+        },
+        "curiosity": {},
+        "pride": {
+          "also": [
+            "arrogance",
+            "vanity"
+          ]
+        },
+        "trust": {
+          "also": [
+            "friendship",
+            "affection",
+            "warmth"
+          ]
+        },
+        "surprise": {
+          "also": [
+            "shock",
+            "astonishment"
+          ]
+        },
+        "humour": {
+          "also": [
+            "humor",
+            "comedy",
+            "funny"
+          ]
+        }
+      }
+    },
+    "moment": {
+      "about": "What happens, or what the audience learns",
+      "words": {
+        "threat": {
+          "also": [
+            "danger",
+            "peril"
+          ]
+        },
+        "arrival": {
+          "also": [
+            "entrance"
+          ]
+        },
+        "reveal": {
+          "also": [
+            "unveiling"
+          ]
+        },
+        "discovery": {
+          "also": [
+            "realisation",
+            "realization"
+          ]
+        },
+        "clue": {
+          "also": [
+            "hint"
+          ]
+        },
+        "invisible cause": {
+          "also": [
+            "hidden cause"
+          ]
+        },
+        "scale": {
+          "also": [
+            "size",
+            "hugeness"
+          ]
+        },
+        "absence": {
+          "also": [
+            "emptiness",
+            "missing person"
+          ]
+        },
+        "intrusion": {
+          "also": [
+            "invasion",
+            "trespass"
+          ]
+        },
+        "confrontation": {
+          "also": [
+            "showdown",
+            "argument"
+          ]
+        },
+        "deception": {
+          "also": [
+            "trick",
+            "lie",
+            "disguise"
+          ]
+        },
+        "decision": {
+          "also": [
+            "choice",
+            "dilemma"
+          ]
+        },
+        "chase": {
+          "also": [
+            "pursuit"
+          ]
+        },
+        "escape": {
+          "also": [
+            "getaway"
+          ]
+        },
+        "defeat": {
+          "also": [
+            "downfall",
+            "failure"
+          ]
+        },
+        "victory": {
+          "also": [
+            "triumph",
+            "success"
+          ]
+        },
+        "farewell": {
+          "also": [
+            "parting",
+            "loss"
+          ]
+        },
+        "reunion": {
+          "also": [
+            "reconciliation"
+          ]
+        },
+        "teamwork": {
+          "also": [
+            "cooperation"
+          ]
+        },
+        "transformation": {
+          "also": [
+            "change of heart"
+          ]
+        }
+      }
+    },
+    "technique": {
+      "about": "Which part of film-making does the work. Same words as the topics of a study",
+      "words": {
+        "narrative": {
+          "also": [
+            "story"
+          ]
+        },
+        "composition": {
+          "also": [
+            "framing",
+            "layout"
+          ]
+        },
+        "camera": {
+          "also": [
+            "camera move",
+            "lens"
+          ]
+        },
+        "blocking": {
+          "also": [
+            "staging"
+          ]
+        },
+        "acting": {
+          "also": [
+            "performance",
+            "expression",
+            "face"
+          ]
+        },
+        "editing": {
+          "also": [
+            "cut",
+            "cutting",
+            "pacing"
+          ]
+        },
+        "graphics": {
+          "also": [
+            "motion graphics",
+            "overlay"
+          ]
+        },
+        "light": {
+          "also": [
+            "lighting",
+            "shadow"
+          ]
+        },
+        "sound": {
+          "also": [
+            "audio",
+            "music",
+            "noise"
+          ]
+        }
+      }
+    },
+    "setting": {
+      "about": "Where it takes place",
+      "words": {
+        "forest": {
+          "also": [
+            "jungle",
+            "woods"
+          ]
+        },
+        "village": {
+          "also": [
+            "town",
+            "street"
+          ]
+        },
+        "water": {
+          "also": [
+            "river",
+            "lake",
+            "sea",
+            "pond"
+          ]
+        },
+        "ship": {
+          "also": [
+            "boat"
+          ]
+        },
+        "mountain": {
+          "also": [
+            "cliff",
+            "rocks"
+          ]
+        },
+        "cave": {
+          "also": [
+            "den",
+            "burrow"
+          ]
+        },
+        "field": {
+          "also": [
+            "farm",
+            "meadow"
+          ]
+        },
+        "palace": {
+          "also": [
+            "court",
+            "throne room"
+          ]
+        },
+        "indoors": {
+          "also": [
+            "house",
+            "room"
+          ]
+        },
+        "workshop": {
+          "also": [
+            "laboratory",
+            "factory"
+          ]
+        },
+        "road": {
+          "also": [
+            "path"
+          ]
+        }
+      }
+    }
+  }
+}

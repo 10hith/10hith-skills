@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "shot": "repair_04",
+  "fps": [24, 1],
+  "frames": 96,
+  "canvas": [1920, 1080],
+  "coordinates": "normalised_top_left_xy_down",
+  "camera": {"mode": "locked", "framing": "medium"},
+  "nodes": [
+    {"id":"robot","type":"proxy","xy":[0.70,0.46],"passes":["review","conditioning"]},
+    {"id":"plug","type":"proxy","xy":[0.54,0.68],"passes":["review","conditioning"]},
+    {"id":"trace","type":"polyline","points":[[0.10,0.68],[0.35,0.68],[0.54,0.68]],"passes":["review","composite"]},
+    {"id":"ring","type":"circle","xy":[0.54,0.68],"radius_px":46,"passes":["review","composite"]},
+    {"id":"guide","type":"label","text":"Look here","xy":[0.54,0.59],"passes":["review"]}
+  ],
+  "tracks": [
+    {"target":"trace","property":"trim_end","curve":"linear","keys":[[0,0],[6,0],[24,1]]},
+    {"target":"trace","property":"opacity","curve":"linear","keys":[[0,1],[26,1],[34,0]]},
+    {"target":"ring","property":"opacity","curve":"linear","keys":[[0,0],[24,0],[27,1],[35,0]]},
+    {"target":"ring","property":"scale","curve":"ease_out","keys":[[24,0.6],[35,1.4]]},
+    {"target":"robot","property":"gaze","curve":"step","keys":[[0,"bench"],[29,"plug"],[72,"offscreen_left"]]},
+    {"target":"robot","property":"pose","curve":"step","keys":[[0,"working"],[36,"freeze"],[48,"reach"],[60,"hide"],[72,"guilty_hold"]]},
+    {"target":"plug","property":"xy","curve":"ease_in_out","keys":[[0,[0.54,0.68]],[60,[0.54,0.68]],[72,[0.73,0.62]]]},
+    {"target":"plug","property":"visible","curve":"step","keys":[[0,true],[72,false]]}
+  ]
+}

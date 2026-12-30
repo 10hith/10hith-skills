@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "action": "edit",
+  "card": "cue-then-face@1",
+  "why": "Works without a drawn cue when the cause can move",
+  "add": {
+    "variations": [
+      {
+        "text": "Let the cause itself twitch once instead of drawing a cue.",
+        "when": "The cause can move by itself"
+      }
+    ]
+  }
+}

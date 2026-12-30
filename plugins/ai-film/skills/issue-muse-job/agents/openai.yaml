@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue Muse Job"
+  short_description: "Check Muse references and prepare a verified handoff"
+  default_prompt: "Use $issue-muse-job to check the selected film revision and prepare its Muse handoff."

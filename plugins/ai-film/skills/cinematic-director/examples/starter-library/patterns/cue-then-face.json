@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "cue-then-face",
+  "summary": "A drawn cue leads the eye to a cause, disappears, and leaves the frame free for the face that reacts.",
+  "origin": "authored",
+  "triggers": ["discovery", "guilt", "suspense", "clue", "invisible cause"],
+  "requires": ["a cause that cannot be seen by itself", "one readable face", "an empty path between the edge and the cause"],
+  "cast_min": 1,
+  "change": "The viewer learns the cause just before the character does, then watches the character learn it.",
+  "sequence": ["character busy", "cue travels to the cause", "cue ends on the cause", "cue is gone", "eyes find the cause", "face reacts", "hold"],
+  "invariant": "The cue is completely gone before the reaction that matters.",
+  "camera": "Locked, so that the cue is the only thing that travels.",
+  "options": {"comedy": "The character hides the cause instead of fixing it.", "threat": "The character finds it too late.", "without graphics": "Let the cause itself move or stand out by colour, and use the gaze to confirm it."},
+  "graphics": "path-trace to lead, attention-pulse to land. Composite only.",
+  "avoid": ["cue and reaction at the same time", "cue crossing the face", "a pulse that repeats"],
+  "evidence": [],
+  "exercise": "examples/repair/plan.json"
+}

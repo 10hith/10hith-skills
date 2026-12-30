@@ -1,0 +1,135 @@
+{
+  "study": {
+    "version": 1,
+    "id": "made-up-clip",
+    "source": {
+      "kind": "youtube",
+      "locator": "https://youtu.be/madeUpClip1",
+      "title": "Made-up example, not a real video"
+    },
+    "access": {
+      "mode": "sampled_previews",
+      "timestamps": "approximate",
+      "audio": "unknown"
+    },
+    "media": {
+      "duration_s": 40
+    },
+    "reviewed": [
+      {
+        "range_s": [
+          0,
+          20
+        ],
+        "note": "Previews"
+      }
+    ],
+    "gaps": [],
+    "scenes": [],
+    "beats": [],
+    "shots": [],
+    "observations": [
+      {
+        "topic": "blocking",
+        "range_s": [
+          4,
+          12
+        ],
+        "seen": "A chair stands empty while two people walk past it.",
+        "interpretation": "The viewer misses somebody before they do.",
+        "confidence": "medium"
+      }
+    ],
+    "labels": {
+      "feeling": [
+        "worry"
+      ],
+      "moment": [
+        "absence"
+      ],
+      "setting": [
+        "house"
+      ],
+      "cast": 2
+    }
+  },
+  "patterns": [
+    {
+      "version": 1,
+      "id": "empty-place",
+      "summary": "Show the place where somebody should be, before anybody asks where they are.",
+      "origin": "observed",
+      "triggers": [
+        "absence",
+        "worry"
+      ],
+      "requires": [
+        "a place tied to one character",
+        "that character seen there before"
+      ],
+      "cast_min": 1,
+      "change": "The viewer worries before the characters do.",
+      "sequence": [
+        "the usual place",
+        "it is empty",
+        "somebody passes without looking",
+        "somebody stops and looks"
+      ],
+      "invariant": "The empty place is on screen before anybody reacts.",
+      "graphics": "None needed.",
+      "avoid": [
+        "pointing at the empty place"
+      ],
+      "evidence": [
+        {
+          "source": "made-up-clip",
+          "range_s": [
+            4,
+            12
+          ],
+          "mode": "sampled_previews"
+        }
+      ],
+      "labels": {
+        "technique": [
+          "blocking"
+        ]
+      }
+    }
+  ],
+  "abilities": [
+    {
+      "version": 1,
+      "id": "dust-in-light",
+      "kind": "drawing",
+      "title": "Dust drifting in a beam of light",
+      "summary": "Small bright specks float slowly through a beam and show that the air is still.",
+      "use": "An empty room should feel left behind.",
+      "lacks": "The overlay draws lines, circles and labels. It has no particles.",
+      "proposal": {
+        "what": "a node type for drifting specks, and a motion card",
+        "where": [
+          "cpp/timeline.hpp",
+          "cpp/overlay.cpp",
+          "motion/drifting-specks.md"
+        ],
+        "size": "medium"
+      },
+      "seen": [
+        {
+          "source": "made-up-clip",
+          "range_s": [
+            4,
+            12
+          ],
+          "note": "Specks cross the light above the chair."
+        }
+      ],
+      "labels": {
+        "technique": [
+          "graphics"
+        ]
+      }
+    }
+  ]
+}

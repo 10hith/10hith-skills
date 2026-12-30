@@ -1,0 +1,381 @@
+{
+  "title": "Study: what was seen in one source, and how it was seen",
+  "type": "object",
+  "required": [
+    "version",
+    "id",
+    "source",
+    "access",
+    "reviewed",
+    "gaps",
+    "scenes",
+    "beats",
+    "shots",
+    "observations"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "locator"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "youtube",
+            "file",
+            "other"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "required": [
+        "mode",
+        "timestamps",
+        "audio"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "playback",
+            "sampled_frames",
+            "sampled_previews",
+            "stills",
+            "captions",
+            "metadata",
+            "none"
+          ]
+        },
+        "timestamps": {
+          "enum": [
+            "pts",
+            "constant_rate",
+            "approximate",
+            "none"
+          ]
+        },
+        "audio": {
+          "enum": [
+            "heard",
+            "present_not_heard",
+            "absent",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "media": {
+      "type": "object"
+    },
+    "reviewed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/span"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/span"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "objective",
+          "obstacle",
+          "outcome"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "range_s": {
+            "$ref": "#/$defs/range"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "obstacle": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "scene",
+          "change"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "range_s": {
+            "$ref": "#/$defs/range"
+          },
+          "change": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "beats",
+          "range_s",
+          "boundary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "range_s": {
+            "$ref": "#/$defs/range"
+          },
+          "boundary": {
+            "enum": [
+              "verified",
+              "approximate",
+              "unresolved"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "viewing": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "viewings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "access",
+          "reviewed"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "timeline.schema.json#/$defs/id"
+          },
+          "access": {
+            "$ref": "#/properties/access"
+          },
+          "reviewed": {
+            "$ref": "#/properties/reviewed"
+          },
+          "gaps": {
+            "$ref": "#/properties/gaps"
+          },
+          "media": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "superseded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "part",
+          "record"
+        ],
+        "properties": {
+          "part": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record": {
+            "type": "object"
+          },
+          "by_viewing": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "labels": {
+      "$ref": "words.schema.json#/$defs/labels"
+    }
+  },
+  "$defs": {
+    "range": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "span": {
+      "type": "object",
+      "required": [
+        "range_s",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "range_s": {
+          "$ref": "#/$defs/range"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "topic",
+        "range_s",
+        "seen",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shot": {
+          "type": "string"
+        },
+        "range_s": {
+          "$ref": "#/$defs/range"
+        },
+        "topic": {
+          "enum": [
+            "narrative",
+            "composition",
+            "camera",
+            "blocking",
+            "acting",
+            "editing",
+            "graphics",
+            "light",
+            "sound"
+          ]
+        },
+        "seen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interpretation": {
+          "type": "string"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "unverified"
+          ]
+        },
+        "unknown": {
+          "type": "string"
+        },
+        "viewing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refines": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "observed",
+            "proposed"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-unknown": "warn"
+}

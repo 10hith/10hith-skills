@@ -1,0 +1,131 @@
+{
+  "title": "Plan: the one authoritative file of a film. Holds the Beat and Shot contracts",
+  "type": "object",
+  "required": ["version", "film", "title", "fps", "canvas", "look", "registry", "scenes", "beats", "shots", "assumptions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "film": {"$ref": "timeline.schema.json#/$defs/id"},
+    "title": {"type": "string", "minLength": 1},
+    "fps": {"$ref": "timeline.schema.json#/properties/fps"},
+    "canvas": {"$ref": "timeline.schema.json#/properties/canvas"},
+    "look": {"type": "string", "minLength": 1},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "registry": {"type": "object", "additionalProperties": {"$ref": "#/$defs/asset"}},
+    "map": {
+      "title": "Only for scenes with two sides: who belongs to which side, and where each stands, seen from above. x to the right, y down, 0 to 1",
+      "type": "object", "required": ["sides"], "additionalProperties": false,
+      "properties": {
+        "sides": {"type": "array", "minItems": 2, "maxItems": 2, "items": {
+          "type": "object", "required": ["id", "at", "who"], "additionalProperties": false,
+          "properties": {"id": {"$ref": "timeline.schema.json#/$defs/id"}, "at": {"$ref": "timeline.schema.json#/$defs/point"},
+            "who": {"type": "array", "minItems": 1, "items": {"type": "string"}}}}}}},
+    "scenes": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["id", "place", "summary"], "additionalProperties": false,
+      "properties": {"id": {"$ref": "timeline.schema.json#/$defs/id"}, "place": {"type": "string"}, "summary": {"type": "string"}}}},
+    "beats": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/beat"}},
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "asset": {
+      "type": "object",
+      "required": ["kind", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["character", "prop", "set"]},
+        "description": {"$ref": "#/$defs/text"},
+        "source": {"type": "string"},
+        "colour": {"$ref": "timeline.schema.json#/$defs/colour"},
+        "colour_name": {"type": "string"},
+        "front_back": {"title": "The two blockout colours of a body, by name: the front with the head, and the back",
+          "type": "object", "required": ["front", "back"], "additionalProperties": false,
+          "properties": {"front": {"$ref": "#/$defs/text"}, "back": {"$ref": "#/$defs/text"}}},
+        "size": {"$ref": "timeline.schema.json#/$defs/point"},
+        "poses": {"type": "object", "additionalProperties": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"lean": {"type": "number"}, "height": {"type": "number", "minimum": 0.2, "maximum": 1.5}, "shift": {"$ref": "timeline.schema.json#/$defs/point"}, "hand": {"type": "string"}}}},
+        "gazes": {"type": "object", "additionalProperties": {"$ref": "timeline.schema.json#/$defs/point"}}
+      }
+    },
+    "beat": {
+      "type": "object",
+      "required": ["id", "scene", "objective", "obstacle", "information_change", "emotions", "audience", "attention", "patterns", "pattern_reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "timeline.schema.json#/$defs/id"},
+        "scene": {"type": "string"},
+        "objective": {"$ref": "#/$defs/text"},
+        "obstacle": {"$ref": "#/$defs/text"},
+        "information_change": {"$ref": "#/$defs/text"},
+        "emotions": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 2, "maxItems": 2}},
+        "audience": {"$ref": "#/$defs/text"},
+        "attention": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+        "needs": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "patterns": {"type": "array", "maxItems": 3, "items": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(@[1-9][0-9]*)?$"}},
+        "pattern_reason": {"$ref": "#/$defs/text"}
+      }
+    },
+    "state": {"type": "object", "additionalProperties": {"type": "object"}},
+    "shot": {
+      "type": "object",
+      "required": ["id", "beats", "frames", "reason", "learns", "camera_sees", "camera", "composition", "cast", "blocking", "events", "graphics", "constraints", "continuity", "nodes", "tracks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "timeline.schema.json#/$defs/id"},
+        "beats": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "frames": {"type": "integer", "minimum": 1},
+        "reason": {"$ref": "#/$defs/text"},
+        "learns": {"$ref": "#/$defs/text"},
+        "camera_sees": {"$ref": "#/$defs/text"},
+        "camera": {"$ref": "timeline.schema.json#/$defs/camera"},
+        "composition": {"$ref": "#/$defs/text"},
+        "cast": {"type": "array", "items": {"type": "string"}},
+        "blocking": {"$ref": "#/$defs/text"},
+        "events": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["frame", "who", "does", "layer"], "additionalProperties": false,
+          "properties": {
+            "frame": {"type": "integer", "minimum": 0},
+            "who": {"type": "string"},
+            "does": {"$ref": "#/$defs/text"},
+            "layer": {"enum": ["performance", "graphic"]}
+          }}},
+        "graphics": {"type": "object", "required": ["purpose", "items"], "additionalProperties": false,
+          "properties": {
+            "purpose": {"$ref": "#/$defs/text"},
+            "items": {"type": "array", "items": {
+              "type": "object", "required": ["node", "technique", "clear_by", "fallback"], "additionalProperties": false,
+              "properties": {
+                "node": {"type": "string"}, "technique": {"type": "string"},
+                "arrives": {"type": "integer", "minimum": 0}, "clear_by": {"type": "integer", "minimum": 0},
+                "fallback": {"$ref": "#/$defs/text"},
+                "words": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+              }}}
+          }},
+        "constraints": {"type": "object", "required": ["fixed", "flexible"], "additionalProperties": false,
+          "properties": {"fixed": {"type": "array", "items": {"$ref": "#/$defs/text"}}, "flexible": {"type": "array", "items": {"$ref": "#/$defs/text"}}}},
+        "continuity": {"type": "object", "required": ["in", "out", "changes"], "additionalProperties": false,
+          "properties": {
+            "in": {"$ref": "#/$defs/state"}, "out": {"$ref": "#/$defs/state"},
+            "changes": {"type": "array", "items": {
+              "type": "object", "required": ["target", "property", "why"], "additionalProperties": false,
+              "properties": {"target": {"type": "string"}, "property": {"type": "string"}, "why": {"$ref": "#/$defs/text"}}}}}},
+        "view": {"title": "The camera on the map: where it stands and the point it looks at",
+          "type": "object", "required": ["from", "to"], "additionalProperties": false,
+          "properties": {"from": {"$ref": "timeline.schema.json#/$defs/point"}, "to": {"$ref": "timeline.schema.json#/$defs/point"}}},
+        "directions": {"title": "In time order: what each side does to the other, and which way that goes on the screen",
+          "type": "array", "items": {
+            "type": "object", "required": ["who", "does"], "additionalProperties": false,
+            "properties": {"who": {"type": "string"}, "does": {"enum": ["advances", "retreats", "fires", "flanks", "holds"]},
+              "screen": {"enum": ["left", "right", "towards", "away", "up", "down"]}}}},
+        "facing": {"title": "In time order: which way each two-coloured body faces, as the audience sees it. A turn is a second entry",
+          "type": "array", "items": {
+            "type": "object", "required": ["who", "way"], "additionalProperties": false,
+            "properties": {"who": {"type": "string"}, "way": {"enum": ["left", "right", "towards", "away", "up", "down", "mixed"]},
+              "frame": {"type": "integer", "minimum": 0}}}},
+        "nodes": {"$ref": "timeline.schema.json#/properties/nodes"},
+        "tracks": {"$ref": "timeline.schema.json#/properties/tracks"}
+      }
+    }
+  }
+}

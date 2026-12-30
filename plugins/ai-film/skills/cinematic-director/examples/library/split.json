@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "action": "split",
+  "card": "cue-then-face",
+  "why": "Drawn cues and cues in the world need different care",
+  "criteria": "Can the cause move or be lit inside the picture? Then world-cue, else drawn-cue",
+  "into": [
+    {
+      "version": 1,
+      "id": "drawn-cue",
+      "summary": "A drawn line leads the eye to a cause.",
+      "origin": "authored",
+      "triggers": [
+        "discovery",
+        "clue"
+      ],
+      "requires": [
+        "one readable face"
+      ],
+      "cast_min": 1,
+      "change": "The viewer learns the cause, then watches the character learn it.",
+      "sequence": [
+        "busy",
+        "line travels",
+        "line is gone",
+        "face reacts"
+      ],
+      "invariant": "The cue is over before the face reacts.",
+      "graphics": "None needed.",
+      "avoid": [
+        "two cues at once"
+      ],
+      "evidence": [],
+      "limits": {
+        "graphics": "required"
+      }
+    },
+    {
+      "version": 1,
+      "id": "world-cue",
+      "summary": "The cause itself moves once and catches the eye.",
+      "origin": "authored",
+      "triggers": [
+        "discovery",
+        "clue"
+      ],
+      "requires": [
+        "one readable face"
+      ],
+      "cast_min": 1,
+      "change": "The viewer learns the cause, then watches the character learn it.",
+      "sequence": [
+        "busy",
+        "the cause twitches",
+        "it is still",
+        "face reacts"
+      ],
+      "invariant": "The cue is over before the face reacts.",
+      "graphics": "None needed.",
+      "avoid": [
+        "two cues at once"
+      ],
+      "evidence": []
+    }
+  ]
+}

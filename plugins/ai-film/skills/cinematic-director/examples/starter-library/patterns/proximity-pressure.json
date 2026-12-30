@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "proximity-pressure",
+  "summary": "One character closes the gap on another until they overlap, then the listener's face comes back and holds.",
+  "origin": "observed",
+  "triggers": [
+    "awkwardness",
+    "intrusion",
+    "intimidation",
+    "threat"
+  ],
+  "requires": [
+    "two visible subjects",
+    "readable reaction"
+  ],
+  "cast_min": 2,
+  "change": "The listener goes from at ease to cornered; the viewer feels the space shrink.",
+  "sequence": [
+    "establish the gap",
+    "close the gap",
+    "briefly overlap",
+    "reveal the response",
+    "hold"
+  ],
+  "invariant": "The viewer must see how the listener responds.",
+  "options": {
+    "comedy": "Delay the reaction.",
+    "threat": "Slow the approach and keep eye contact."
+  },
+  "graphics": "Optional. Suppress competing motion during the reaction.",
+  "avoid": [
+    "covering a face for good",
+    "large gestures from both at once"
+  ],
+  "evidence": [
+    {
+      "source": "XIFjLxsyXWU",
+      "range_s": [
+        56,
+        64
+      ],
+      "mode": "sampled_previews"
+    }
+  ]
+}

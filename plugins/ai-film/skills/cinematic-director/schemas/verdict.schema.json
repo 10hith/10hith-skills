@@ -1,0 +1,152 @@
+{
+  "title": "Verdict: one person's or check's judgement of one attempt. A correction is the next revision of the same id",
+  "type": "object",
+  "required": [
+    "version",
+    "id",
+    "revision",
+    "attempt",
+    "reviewer",
+    "verdict",
+    "findings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attempt": {
+      "$ref": "timeline.schema.json#/$defs/id"
+    },
+    "reviewer": {
+      "enum": [
+        "owner",
+        "human",
+        "agent",
+        "automated",
+        "synthetic"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inspected": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "enum": [
+        "pending",
+        "successful",
+        "mixed",
+        "unsuccessful",
+        "unassessable"
+      ]
+    },
+    "why_corrected": {
+      "type": "string",
+      "minLength": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "dimension",
+          "result"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "dimension": {
+            "enum": [
+              "emotional_readability",
+              "timing",
+              "blocking",
+              "camera_fidelity",
+              "composition",
+              "continuity",
+              "identity",
+              "graphics_alignment",
+              "prompt_adherence"
+            ]
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "partial",
+              "fail",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "pattern_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*@[1-9][0-9]*$"
+          },
+          "scope": {
+            "enum": [
+              "pattern",
+              "character",
+              "project",
+              "editor",
+              "generator",
+              "prompt",
+              "compositing",
+              "unknown"
+            ]
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed": {
+            "type": "string",
+            "minLength": 1
+          },
+          "range_s": {
+            "$ref": "study.schema.json#/$defs/range"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unverified"
+            ]
+          },
+          "cause": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adjust": {
+            "type": "string",
+            "minLength": 1
+          },
+          "next_test": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "attempt_id": "test-attempt-02",
+  "shot_ref": "demo/repair_04@2",
+  "patterns": [
+    "attention-trace@1",
+    "delayed-reaction@2"
+  ],
+  "stage": "generated",
+  "generator": {
+    "model": "test-model",
+    "version": "fixture-1"
+  },
+  "prompt_ref": "demo/prompt@2",
+  "conditioning_ref": "demo/clean@2",
+  "execution": "rendered",
+  "review": {
+    "id": "test-review-02",
+    "revision": 1,
+    "reviewer": "synthetic",
+    "verdict": "mixed",
+    "findings": [
+      {
+        "dimension": "timing",
+        "result": "pass",
+        "pattern_ref": "delayed-reaction@2",
+        "expected": "Pause before reaching",
+        "observed": "The pause reads clearly"
+      },
+      {
+        "dimension": "graphics_alignment",
+        "result": "fail",
+        "pattern_ref": null,
+        "scope": "compositing",
+        "expected": "Ring centred on connector",
+        "observed": "Ring misses the generated connector at frame 24",
+        "next_test": "Track the final connector before compositing"
+      }
+    ]
+  }
+}

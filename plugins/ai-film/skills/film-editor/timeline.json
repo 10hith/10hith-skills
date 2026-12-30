@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "film": "NAME",
+  "fps": 24,
+  "size": "1080x1920",
+  "from_plan": "direction/plan.json",
+  "changed": "first cut list",
+  "selected_by": "FILM_PLAN.md or the user, with date",
+  "clips": [
+    {
+      "id": "S01",
+      "file": "out/NAME_S01_v1.mp4",
+      "in": 0,
+      "out": 131,
+      "frames": 132,
+      "start": 0,
+      "silent": true,
+      "why": "plan says S01 is 132 frames",
+      "alternatives": []
+    }
+  ],
+  "audio": [],
+  "subtitles": null,
+  "total_frames": 132,
+  "plan_total_frames": 132
+}

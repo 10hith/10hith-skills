@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "review-1",
+  "revision": 1,
+  "attempt": "try-1",
+  "reviewer": "synthetic",
+  "inspected": "Made-up: every key frame",
+  "verdict": "mixed",
+  "findings": [
+    {
+      "dimension": "timing",
+      "result": "pass",
+      "pattern_ref": "cue-then-face@1",
+      "expected": "The cue is gone before the reaction",
+      "observed": "The cue is gone and the face reads clearly"
+    },
+    {
+      "dimension": "graphics_alignment",
+      "result": "fail",
+      "pattern_ref": null,
+      "scope": "compositing",
+      "expected": "Ring centred on the connector",
+      "observed": "The ring misses the connector at frame 24",
+      "frame": 24,
+      "next_test": "Track the connector in the finished picture before compositing"
+    },
+    {
+      "dimension": "camera_fidelity",
+      "result": "fail",
+      "pattern_ref": null,
+      "scope": "generator",
+      "expected": "Locked camera",
+      "observed": "The camera drifts to the left",
+      "confidence": "medium"
+    }
+  ]
+}
