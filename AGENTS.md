@@ -21,7 +21,7 @@ This repository is one **marketplace** of independently installed **plugins**. `
 
 - **No symlinks inside `plugins/`.** Codex drops them when it copies a plugin into its cache. Symlinks at the repo root, like `CLAUDE.md`, are fine.
 - **No host-specific plugin manifests.** Don't add `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` or `.devin-plugin/plugin.json` inside a plugin. Each host would read that file in place of `plugin.json`, so the two would drift. See ADR 0002.
-- **Version per plugin, bumped by hand.** Bump `version` in a plugin's `plugin.json` whenever its shipped behaviour changes, and anywhere else the plugin repeats it (its own `check-package.sh` should enforce that). Claude Code and Codex reinstall only when the version changes.
+- **Version per plugin, bumped by hand.** Bump `version` in a plugin's `plugin.json` whenever its shipped behaviour changes, and anywhere else the plugin repeats it (its own `check-package.sh` should enforce that). Codex picks up a release by its version. Claude Code 2.1.352 also offers an update for a new commit with the same version, so don't rely on an unchanged version to hold a change back.
 - **Install wording lives in the root `README.md` only.**
 - **Never commit real personal data.** Fixtures are synthetic.
 
