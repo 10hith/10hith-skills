@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A film's voices: change a recording into a chosen voice, keep takes, and time the film from them.
 
-`change` and `speak` cost ElevenLabs credits. Without --spend they send nothing and show the cost.
+A voice belongs to Applio, which runs on this computer and costs nothing, or to ElevenLabs, where
+`change` and `speak` cost credits: without --spend they send nothing and show the cost.
 Everything else is free. Needs Python 3.9 and ffmpeg.
 """
 import argparse
@@ -32,11 +33,19 @@ RATE = 48000
 FORMAT = "mp3_44100_128"
 CHANGER = "eleven_voice_changer_v2"
 CHANGE_CREDITS = 1000   # Per minute; pricing page, 31 December 2026.
-CHANGE_LIMIT = 300      # Seconds in one request.
+CHANGE_LIMIT = 300      # Seconds in one request. Applio needs 5.5 GB of memory for as much.
 SETTINGS = {"stability": (0, 1), "similarity_boost": (0, 1), "style": (0, 1), "speed": (.7, 1.2), "use_speaker_boost": None}
 V2_ONLY = {"accent_strength": (0, 1), "cadence_strength": (0, 1), "melody_strength": (0, 1)}
 OWN = {"premade", "cloned", "generated"}   # Voices the free plan may use through the API.
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+APPLIO_APP = Path(os.environ.get("APPLIO_APP") or "/Applications/Applio.app/Contents/Resources/app")
+APPLIO_DATA = Path(os.environ.get("APPLIO_DATA") or "~/Library/Application Support/Applio/data").expanduser()
+APPLIO_MODEL = "models/pretraineds/hsvc/HSVC-Base-48k_v5_21M.pth"
+APPLIO_PITCH = (-24, 24)
+# Where the voices were recorded and on what terms, by the first part of their names: the dataset page
+# huggingface.co/datasets/IAHispano/hsvc-48k-flac-756h, 31 December 2026. Any other source allows commercial use with credit.
+NOT_COMMERCIAL = {"ears", "exp", "gt", "m4", "rav"}
+TERMS_UNKNOWN = {"tr"}
 
 
 class Fault(Exception):
@@ -119,6 +128,45 @@ def models():
     return {m["model_id"]: m for m in call("/v1/models")[0]}
 
 
+# ---------------------------------------------------------------- Applio
+
+def applio(model=True):
+    """Its Python and its voices by number. A fault says what is missing."""
+    python = APPLIO_DATA / ".venv/bin/python"
+    require((APPLIO_APP / "core.py").is_file(), f"Applio is not at {APPLIO_APP}. The user can get it from applio.org, or set APPLIO_APP")
+    lists = sorted(APPLIO_DATA.glob(".venv/lib/python*/site-packages/hsvc/configs/hsvc_v5_voices.json"))
+    require(python.exists() and lists, f"Applio has not finished its setup in {APPLIO_DATA}. Open the app once, or set APPLIO_DATA")
+    require(not model or (APPLIO_DATA / APPLIO_MODEL).is_file(), "Applio's base voice model is not here yet. After the user's yes: `applio --download` (87 MB; the first change fetches another 370 MB)")
+    return python, {x["id"]: x for x in json.loads(lists[-1].read_text(encoding="utf-8"))["speakers"]}
+
+
+def terms(x):
+    source = x["name"].split("_")[0]
+    return "not for commercial use" if source in NOT_COMMERCIAL else "terms unknown" if source in TERMS_UNKNOWN else "commercial, with credit"
+
+
+def applio_voice(number, voices):
+    require(number in voices, f"Applio has no voice {number!r}: see `applio`")   # Applio itself would quietly take another one.
+    return voices[number]
+
+
+def applio_change(python, piece, target, number, pitch):
+    """Change one WAV into one voice. Quiet recordings are lifted first."""
+    top = peak(piece); require(top > 0, "The recording is silent"); lifted = piece.with_name("lifted.wav")
+    ffmpeg("-i", piece, "-af", f"volume={min(100, .7 / top):.4f}", "-ar", RATE, "-y", lifted)
+    # -B and the variable: files written into the app would break its signature.
+    r = subprocess.run([str(python), "-B", str(APPLIO_APP / "core.py"), "infer", "--input-path", str(lifted), "--output-path", str(target), "--pth-path", str(APPLIO_DATA / APPLIO_MODEL),
+                        "--index-path", "", "--index-rate", "0", "--sid", str(number), "--pitch", str(pitch), "--f0-method", "rmvpe", "--export-format", "WAV"],
+                       cwd=APPLIO_DATA, capture_output=True, text=True, env={**os.environ, "APPLIO_ROOT": str(APPLIO_DATA), "PYTHONDONTWRITEBYTECODE": "1"})
+    require(r.returncode == 0 and target.is_file() and peak(target) > 0, f"Applio made no sound: {(r.stderr or r.stdout).strip()[-500:]}")
+
+
+def shift(heard, x):
+    """Semitones that bring a reader to the usual pitch of a voice."""
+    require(x.get("pitch_hz"), f"Applio does not say how high voice {x['id']} is: choose with --pitch")
+    return max(APPLIO_PITCH[0], min(APPLIO_PITCH[1], round(12 * math.log2(x["pitch_hz"] / heard))))
+
+
 # ---------------------------------------------------------------- the voice file
 
 def within(value, limits):
@@ -152,8 +200,14 @@ def load(path):
     cast = v.get("cast") if isinstance(v.get("cast"), dict) else {}
     if not cast: bad.append("cast is empty")
     for who, c in cast.items():
-        at = f"cast.{who}"; known(at, c, {"name", "voice_id", "settings", "change", "note"})
-        if not re.fullmatch(r"[A-Za-z0-9]+", str(c.get("voice_id") or "")): bad.append(f"{at}.voice_id is missing: find it with `voices`")
+        at = f"cast.{who}"; known(at, c, {"name", "applio", "voice_id", "settings", "change", "note"})
+        if "applio" in c:
+            a = c["applio"] if isinstance(c["applio"], dict) else {}; known(at + ".applio", a, {"voice", "pitch"})
+            if type(a.get("voice")) is not int: bad.append(f"{at}.applio.voice is missing: a number from `applio`")
+            if "pitch" in a and not (type(a["pitch"]) is int and within(a["pitch"], APPLIO_PITCH)): bad.append(f"{at}.applio.pitch must be whole semitones, {APPLIO_PITCH[0]} to {APPLIO_PITCH[1]}")
+            if set(c) & {"voice_id", "settings", "change"}: bad.append(f"{at}: {sorted(set(c) & {'voice_id', 'settings', 'change'})} belong to ElevenLabs. Give applio or voice_id, not both")
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9]+", str(c.get("voice_id") or "")): bad.append(f"{at}: no voice. Give applio, or a voice_id from `voices`")
         known(at + ".settings", c.get("settings", {}), SETTINGS); ranged(at + ".settings", c.get("settings", {}), SETTINGS)
         ch = c.get("change", {}); known(at + ".change", ch, {"model", "settings", "remove_background_noise", *V2_ONLY}); ranged(at + ".change", ch, {**V2_ONLY, "remove_background_noise": None})
         usable = {k: x for k, x in SETTINGS.items() if k != "speed"}
@@ -178,6 +232,11 @@ def load(path):
     require(not bad, "\n".join(bad))
     v["_folder"] = path.parent
     return v
+
+
+def voice_of(c):
+    """What a take remembers of its voice."""
+    return f"applio:{c['applio']['voice']}" if "applio" in c else c["voice_id"]
 
 
 def the_line(v, name):
@@ -206,7 +265,7 @@ def out_of_date(v, line, t):
     """Why a take no longer belongs to its line, or nothing."""
     if t["text"] != line["text"]: return "the text has changed"
     if t["kind"] == "spoken" and t["said"] != line.get("say", line["text"]): return "what is said has changed"
-    if t["kind"] != "recorded" and t["voice_id"] != v["cast"][line["who"]]["voice_id"]: return "the voice has changed"
+    if t["kind"] != "recorded" and t["voice_id"] != voice_of(v["cast"][line["who"]]): return "the voice has changed"
     return None
 
 
@@ -241,6 +300,9 @@ def record(path, sound, **facts):
 
 # ---------------------------------------------------------------- sound
 
+FILL = "aresample=async=1:first_pts=0"   # Phone and browser recordings leave holes in time. Without this, later sounds move forward.
+
+
 def ffmpeg(*args):
     r = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", *map(str, args)], capture_output=True)
     require(r.returncode == 0, f"ffmpeg: {r.stderr.decode('utf-8', 'replace').strip()[:400]}")
@@ -255,9 +317,32 @@ def length(path):
 
 
 def samples(path):
-    a = array.array("h"); a.frombytes(ffmpeg("-i", path, "-map", "0:a:0", "-f", "s16le", "-ac", 1, "-ar", RATE, "-"))
+    a = array.array("h"); a.frombytes(ffmpeg("-i", path, "-map", "0:a:0", "-af", FILL, "-f", "s16le", "-ac", 1, "-ar", RATE, "-"))
     if sys.byteorder == "big": a.byteswap()
     return a
+
+
+def peak(path):
+    a = samples(path); return max(max(a), -min(a)) / 32768 if a else 0
+
+
+def usual_pitch(path):
+    """The middle pitch of a voice in Hz, from its loudest moments."""
+    rate, size, least, most = 8000, 480, 18, 133   # 60 to 444 Hz.
+    a = array.array("h"); a.frombytes(ffmpeg("-i", path, "-map", "0:a:0", "-af", "highpass=f=70,lowpass=f=900", "-f", "s16le", "-ac", 1, "-ar", rate, "-"))
+    if sys.byteorder == "big": a.byteswap()
+    spots = sorted(range(0, len(a) - size - most, 160), key=lambda i: -sum(x * x for x in a[i:i + size:4]))
+    found = []
+    for i in spots[:max(1, min(400, len(spots) * 2 // 5))]:
+        base = a[i:i + size]; power = sum(x * x for x in base)
+        if not power: continue
+        fit = [sum(x * y for x, y in zip(base, a[i + lag:i + lag + size])) / math.sqrt(power * (sum(y * y for y in a[i + lag:i + lag + size]) or 1)) for lag in range(least, most + 1)]
+        best = max(fit)
+        if best < .7: continue   # Not a voiced sound.
+        k = next(k for k in range(len(fit)) if fit[k] >= .9 * best and (not k or fit[k] >= fit[k - 1]) and (k + 1 == len(fit) or fit[k] >= fit[k + 1]))
+        found.append(rate / (k + least))
+    require(len(found) >= 10, "Too little clear speech in this recording to find its pitch")
+    return sorted(found)[len(found) // 2]
 
 
 def loud(a, quiet=-40):
@@ -285,7 +370,7 @@ def cut(source, target, start, end):
     source = Path(source); require(source.is_file(), f"No file: {source}")
     whole = length(source); end = whole if end is None else end; start = start or 0
     require(0 <= start < end <= whole + .05, f"{start} to {end} s is not inside the file of {whole:.3f} s")
-    ffmpeg("-i", source, "-map", "0:a:0", "-af", f"atrim=start={start}:end={end},asetpts=PTS-STARTPTS", "-ac", 1, "-ar", RATE, "-n", target)
+    ffmpeg("-i", source, "-map", "0:a:0", "-af", f"{FILL},atrim=start={start}:end={end},asetpts=PTS-STARTPTS", "-ac", 1, "-ar", RATE, "-n", target)
 
 
 def words(alignment):
@@ -301,7 +386,7 @@ def words(alignment):
     return out
 
 
-# ---------------------------------------------------------------- commands that cost credits
+# ---------------------------------------------------------------- commands that cost credits, except with Applio
 
 def afford(cost, spend, what):
     """Shows the price. True only when the user's limit covers it."""
@@ -326,6 +411,7 @@ def speak(args):
     require(model and model.get("can_do_text_to_speech"), f"{v['model']} is not a speaking model of this account: see `models`")
     wanted = [the_line(v, x) for x in dict.fromkeys(args.line)] if args.line else v["lines"]; todo = []
     for x in wanted:
+        require("applio" not in v["cast"][x["who"]] or choose(v, x) and not args.line, f"{x['id']}: {x['who']} has an Applio voice, which changes a recording and does not read text")
         if choose(v, x) and not args.again:
             require(not args.line, f"{x['id']} has a take. A new one costs again: --again"); continue
         todo.append(x)
@@ -358,11 +444,23 @@ def change(args):
     else:
         out = Path(args.out).resolve(); require(out.suffix in (".mp3", ".wav") and out.parent.is_dir(), "--out must be an .mp3 or .wav in a folder that exists")
         require(not out.exists() and not out.with_suffix(".json").exists(), f"{out} is there already. Choose a new name")
-    c = v["cast"][who]; how = c.get("change", {}); name = how.get("model", CHANGER); model = models().get(name)
-    require(model and model.get("can_do_voice_conversion"), f"{name} cannot change voices: see `models`")
+    c = v["cast"][who]; source = {"file": str(Path(args.recording).resolve()), "start": args.start or 0}
+    if "applio" in c:
+        python, voices = applio(); x = applio_voice(c["applio"]["voice"], voices)
+        require("pitch" in c["applio"], f"cast.{who}.applio has no pitch: `audition` the reader's recording with --voice {x['id']} finds it")
+    how = c.get("change", {}); name = how.get("model", CHANGER)
+    model = None if "applio" in c else models().get(name)
+    require("applio" in c or model and model.get("can_do_voice_conversion"), f"{name} cannot change voices: see `models`")
     with tempfile.TemporaryDirectory() as t:
         piece = Path(t) / "piece.wav"; cut(args.recording, piece, args.start, args.end); seconds = length(piece)
         require(seconds <= CHANGE_LIMIT, f"{seconds:.1f} s is too long. One request takes {CHANGE_LIMIT} s: cut it in a pause with --from and --to")
+        source.update(sha256=digest(args.recording), seconds=round(seconds, 3))
+        if "applio" in c:
+            came = Path(t) / "came.wav"; applio_change(python, piece, came, x["id"], c["applio"]["pitch"])
+            facts = dict(kind="changed", voice_id=voice_of(c), voice=x["name"], model=Path(APPLIO_MODEL).stem, change=c["applio"], source=source)
+            if line: out = keep(v, line, ".wav", lambda p: ffmpeg("-i", came, "-ar", RATE, "-n", p), words=None, **facts)
+            else: ffmpeg("-i", came, "-ar", RATE, "-n", out); record(out.with_suffix(".json"), out, who=who, **facts)
+            changed(out, seconds); return
         warn_voice(who, c)
         if not afford(math.ceil(seconds / 60 * CHANGE_CREDITS), args.spend, f"{seconds:.1f} s to {c.get('name') or c['voice_id']} with {name}"): return
         form = {"audio": piece, "model_id": name, **{k: x for k, x in how.items() if k in V2_ONLY}}
@@ -370,19 +468,53 @@ def change(args):
         if how.get("remove_background_noise"): form["remove_background_noise"] = "true"
         sound, head = call(f"/v1/voice-changer/{c['voice_id']}", {"output_format": FORMAT}, form=form, paid=True)
         require(isinstance(sound, bytes) and sound, f"ElevenLabs sent no sound: {str(sound)[:200]}")
-        facts = dict(kind="changed", voice_id=c["voice_id"], voice=c.get("name"), model=name, change=how, credits=head.get("character-cost"),
-                     source={"file": str(Path(args.recording).resolve()), "sha256": digest(args.recording), "start": args.start or 0, "seconds": round(seconds, 3)})
+        facts = dict(kind="changed", voice_id=c["voice_id"], voice=c.get("name"), model=name, change=how, credits=head.get("character-cost"), source=source)
         if line: out = keep(v, line, ".mp3", lambda p: p.write_bytes(sound), words=None, **facts)
         else:
             if out.suffix == ".mp3": out.write_bytes(sound)
             else:
                 came = Path(t) / "came.mp3"; came.write_bytes(sound); ffmpeg("-i", came, "-ar", RATE, "-n", out)
             record(out.with_suffix(".json"), out, who=who, **facts)
+    changed(out, seconds)
+
+
+def changed(out, seconds):
     print(f"saved    {out}")
     if abs(length(out) - seconds) > .05: print(f"warning  it lasts {length(out):.3f} s, the recording {seconds:.3f} s: check the lips and the cut")
 
 
 # ---------------------------------------------------------------- free commands
+
+def audition(args):
+    """One recording in several Applio voices, to choose from."""
+    python, voices = applio(); chosen = [applio_voice(n, voices) for n in dict.fromkeys(args.voice)]
+    folder = Path(args.out).resolve(); require(folder.is_dir(), f"No folder: {folder}")
+    if args.pitch is None: [shift(100, x) for x in chosen]   # A fault before the work, not in the middle.
+    with tempfile.TemporaryDirectory() as t:
+        piece = Path(t) / "piece.wav"; cut(args.recording, piece, args.start, args.end)
+        require(length(piece) <= 60, "Choose with a minute or less: --from and --to")
+        top = peak(piece); require(top > 0, "The recording is silent"); heard = usual_pitch(piece)
+        print(f"The reader's usual pitch is {heard:.0f} Hz.")
+        if top < .1: print("warning  the recording is very quiet; lifting it also lifts its noise. Record closer to the microphone")
+        for x in chosen:
+            pitch = shift(heard, x) if args.pitch is None else args.pitch; out = folder / f"{Path(args.recording).stem}_{x['id']}_{pitch:+d}.wav"
+            if out.exists(): print(f"there    {out}")
+            else: applio_change(python, piece, out, x["id"], pitch); print(f"saved    {out}")
+            print(f'         {x["name"]}, {terms(x)}: "applio": {{"voice": {x["id"]}, "pitch": {pitch}}}')
+
+
+def show_applio(args):
+    python, voices = applio(model=False)
+    if args.download:
+        r = subprocess.run([str(python), "-I", "-B", "-c", "import sys; from pathlib import Path; from hsvc.hub import PRETRAINED_MODELS as m, download_file as d; d(m['v5'][1], Path(sys.argv[1]), m['v5'][2])", str(APPLIO_DATA / APPLIO_MODEL)], capture_output=True, text=True)
+        require(r.returncode == 0, f"The download failed: {r.stderr.strip()[-300:]}")
+    print("Applio is here, " + ("with its base voice model." if (APPLIO_DATA / APPLIO_MODEL).is_file() else "without its base voice model: after the user's yes, `applio --download`"))
+    found = [x for x in voices.values() if args.low <= x.get("pitch_hz", args.low) <= args.high and all(w.lower() in [x["name"].lower(), *x["name"].lower().split("_"), *x["languages"]] for w in args.words)]
+    shown = [x for x in found if args.all or terms(x).startswith("commercial")]
+    print("voice  pitch  language  name")
+    for x in sorted(shown, key=lambda x: x.get("pitch_hz", 0)): print(f"{x['id']:>5}  {format(x['pitch_hz'], '.0f') if 'pitch_hz' in x else '?':>3} Hz  {','.join(x['languages']):<8}  {x['name']}" + (f"  | {terms(x)}" if args.all else ""))
+    if len(found) > len(shown): print(f"{len(found) - len(shown)} more come from recordings that are not for commercial use, or whose terms are unknown: --all")
+
 
 def add(args):
     v = load(args.file); line = the_line(v, args.line); source = Path(args.recording); require(source.is_file(), f"No file: {source}")
@@ -390,7 +522,7 @@ def add(args):
     if made.is_file():
         m = json.loads(made.read_text(encoding="utf-8"))
         if m.get("kind") == "changed" and m.get("sha256") == digest(source):
-            require(m["voice_id"] == v["cast"][line["who"]]["voice_id"], f"{source.name} is in the voice of {m['who']}, and {line['id']} belongs to {line['who']}")
+            require(m["voice_id"] == voice_of(v["cast"][line["who"]]), f"{source.name} is in the voice of {m['who']}, and {line['id']} belongs to {line['who']}")
             facts = {k: m[k] for k in ("kind", "voice_id", "voice", "model", "change")}
     f = keep(v, line, ".wav", lambda p: cut(source, p, args.start, args.end), words=None, source={"file": str(source.resolve()), "sha256": digest(source), "start": args.start or 0}, **facts)
     print(f"saved    {f}")
@@ -496,12 +628,15 @@ def main():
         c = sub.add_parser(name, help=text, description=text); c.set_defaults(run=run)
         if file: c.add_argument("file", help="the film's audio/voice.json")
         if recording: c.add_argument("recording", help="a sound or video file"); c.add_argument("--from", dest="start", type=float, metavar="S"); c.add_argument("--to", dest="end", type=float, metavar="S")
-        if credits: c.add_argument("--spend", type=int, metavar="N", help="the most credits the user agreed to; without it nothing is sent")
+        if credits: c.add_argument("--spend", type=int, metavar="N", help="ElevenLabs: the most credits the user agreed to; without it nothing is sent")
         return c
 
-    command("account", show_account, "plan and credits left", file=False)
-    c = command("voices", show_voices, "voices of the account, or of the public library", file=False); c.add_argument("words", nargs="*"); c.add_argument("--library", action="store_true")
-    command("models", show_models, "models that change voices or speak", file=False)
+    c = command("applio", show_applio, "voices that run on this computer, lowest first", file=False); c.add_argument("words", nargs="*", help="a language code or part of a name: hi, ta, vctk"); c.add_argument("--low", type=float, default=0, metavar="HZ"); c.add_argument("--high", type=float, default=999, metavar="HZ")
+    c.add_argument("--all", action="store_true", help="also voices that are not for commercial use"); c.add_argument("--download", action="store_true", help="fetch the base voice model, 87 MB")
+    c = command("audition", audition, "hear one recording in several Applio voices", file=False, recording=True); c.add_argument("--voice", type=int, action="append", required=True, metavar="N"); c.add_argument("--pitch", type=int, metavar="SEMITONES", choices=range(APPLIO_PITCH[0], APPLIO_PITCH[1] + 1), help="instead of the one that fits the voice"); c.add_argument("--out", required=True, metavar="FOLDER")
+    command("account", show_account, "ElevenLabs: plan and credits left", file=False)
+    c = command("voices", show_voices, "ElevenLabs: voices of the account, or of the public library", file=False); c.add_argument("words", nargs="*"); c.add_argument("--library", action="store_true")
+    command("models", show_models, "ElevenLabs: models that change voices or speak", file=False)
     command("check", check, "check the voice file and show which lines have a take")
     c = command("change", change, "turn a recording into a voice of the cast", recording=True, credits=True); c.add_argument("--line"); c.add_argument("--who"); c.add_argument("--out")
     c = command("add", add, "use a recording as it is", recording=True); c.add_argument("--line", required=True)

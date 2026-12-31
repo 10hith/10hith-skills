@@ -7,15 +7,15 @@
  "tail": 1.0,
  "cast": {
   "narrator": {
-   "name": "The name shown by `voices`",
-   "voice_id": "REPLACEwithVoiceId1",
-   "change": {"model": "eleven_voice_changer_v2", "remove_background_noise": true}
+   "name": "ta_indictts_spk0",
+   "applio": {"voice": 354, "pitch": 9},
+   "note": "Runs on this computer. `audition` finds the pitch for the reader"
   },
   "mother": {
-   "name": "Another voice, clearly different",
-   "voice_id": "REPLACEwithVoiceId2",
+   "name": "The name shown by `voices`",
+   "voice_id": "REPLACEwithVoiceId1",
    "change": {"model": "eleven_multilingual_sts_v2", "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0}},
-   "note": "The older model, with the sliders of the website"
+   "note": "ElevenLabs, with the older model and the sliders of the website"
   }
  },
  "lines": [

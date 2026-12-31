@@ -1,4 +1,4 @@
-"""Tests for voice.py with made-up sound and a stand-in for ElevenLabs on this Mac. Spends nothing."""
+"""Tests for voice.py with made-up sound and stand-ins for ElevenLabs and Applio. Spends nothing."""
 import base64
 import json
 import os
@@ -50,6 +50,15 @@ class Stub(BaseHTTPRequestHandler):
             self.answer({"audio_base64": base64.b64encode(s.sound).decode(), "alignment": {"characters": list(text), "character_start_times_seconds": [.2 + i / n for i in range(n)], "character_end_times_seconds": [.2 + (i + 1) / n for i in range(n)]}})
 
 
+# Stands in for Applio's command: notes what it was asked, and gives the recording back a little shorter.
+APPLIO = """import json, os, subprocess, sys
+a = dict(zip(sys.argv[2::2], sys.argv[3::2]))
+open("asked.jsonl", "a").write(json.dumps(a) + "\\n")
+if os.path.exists("broken"): print("no such luck", file=sys.stderr); sys.exit(0)
+subprocess.run(["ffmpeg", "-v", "error", "-i", a["--input-path"], "-af", "atrim=start=0.008", a["--output-path"]], check=True)
+"""
+
+
 class Voices(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.d = Path(t.name).resolve(); (self.d / "audio").mkdir()
@@ -61,9 +70,20 @@ class Voices(unittest.TestCase):
         self.v = {"version": 1, "film": "t", "fps": [24, 1], "model": "eleven_v4", "cast": {"a": {"voice_id": "VoiceA"}, "b": {"voice_id": "VoiceB"}},
                   "lines": [{"id": "n01", "scene": "s1", "who": "a", "text": "ಅವನು ಬಂದ."}, {"id": "n02", "scene": "s2", "who": "b", "text": "ಹೌದು."}]}
 
+    def put_applio(self):
+        """An Applio with three voices, and a cast of one of them."""
+        data = self.d / "data"; configs = data / ".venv/lib/python3.12/site-packages/hsvc/configs"; configs.mkdir(parents=True); (data / ".venv/bin").mkdir()
+        (data / ".venv/bin/python").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'); (data / ".venv/bin/python").chmod(0o755)
+        (configs / "hsvc_v5_voices.json").write_text(json.dumps({"speakers": [{"id": 5, "name": "ta_indictts_spk0", "languages": ["ta"], "pitch_hz": 300}, {"id": 6, "name": "ears_p001", "languages": ["en"], "pitch_hz": 150}, {"id": 7, "name": "vctk_p1", "languages": ["en"]}]}))
+        (data / voice.APPLIO_MODEL).parent.mkdir(parents=True); (data / voice.APPLIO_MODEL).write_bytes(b"x"); (self.d / "app").mkdir(); (self.d / "app/core.py").write_text(APPLIO)
+        self.v["cast"]["a"] = {"applio": {"voice": 5, "pitch": 9}}
+
+    def asked(self):
+        f = self.d / "data/asked.jsonl"; return [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
+
     def run_it(self, *args, fails=None):
         self.file.write_text(json.dumps(self.v, ensure_ascii=False), encoding="utf-8")
-        env = {**os.environ, "ELEVENLABS_API": f"http://127.0.0.1:{self.web.server_port}", "ELEVENLABS_API_KEY": KEY}
+        env = {**os.environ, "ELEVENLABS_API": f"http://127.0.0.1:{self.web.server_port}", "ELEVENLABS_API_KEY": KEY, "APPLIO_APP": str(self.d / "app"), "APPLIO_DATA": str(self.d / "data")}
         r = subprocess.run([sys.executable, str(SCRIPT), args[0], *([str(self.file)] if args[0] in ("check", "speak", "change", "add", "build") else []), *map(str, args[1:])], capture_output=True, text=True, env=env)
         self.assertNotIn(KEY, r.stdout + r.stderr)
         if fails: self.assertEqual(r.returncode, 1, r.stdout + r.stderr); self.assertIn(fails, r.stderr)
@@ -114,6 +134,31 @@ class Voices(unittest.TestCase):
         self.run_it("add", self.d / "a.wav", "--to", 1, "--line", "n01"); t = json.loads((self.d / "audio/takes/n01_r01.json").read_text()); self.assertEqual((t["kind"], t["voice_id"]), ("changed", "VoiceA"))
         self.run_it("add", self.d / "a.wav", "--line", "n02", fails="in the voice of a"); self.v["cast"]["a"]["voice_id"] = "Other"; self.assertIn("the voice has changed", self.run_it("check"))
 
+    def test_applio_changes_a_voice_and_asks_nobody(self):
+        self.put_applio(); tone(self.d / "read.wav", (.2, 0), (1, 1), (.4, 0)); self.run_it("change", self.d / "read.wav", "--line", "n01")
+        q = self.asked()[0]; self.assertEqual((q["--sid"], q["--pitch"]), ("5", "9")); self.assertEqual(self.web.sent, [])
+        t = json.loads((self.d / "audio/takes/n01_r01.json").read_text()); self.assertEqual((t["file"], t["kind"], t["voice_id"], t["voice"]), ("n01_r01.wav", "changed", "applio:5", "ta_indictts_spk0"))
+        self.run_it("change", self.d / "read.wav", "--who", "a", "--out", self.d / "a.wav"); self.run_it("add", self.d / "a.wav", "--line", "n01"); self.run_it("add", self.d / "a.wav", "--line", "n02", fails="in the voice of a")
+        self.v["cast"]["a"]["applio"]["pitch"] = 8; self.assertIn("n01_r02.wav (changed", self.run_it("check")); self.v["cast"]["a"] = {"voice_id": "VoiceA"}; self.assertIn("the voice has changed", self.run_it("check"))
+
+    def test_applio_faults(self):
+        self.run_it("applio", fails="Applio is not at"); self.put_applio(); go = ("change", self.d / "reply.mp3", "--line", "n01"); a = self.v["cast"]["a"]["applio"]
+        a["voice"] = 99; self.run_it(*go, fails="no voice 99"); a["voice"] = 5; del a["pitch"]; self.run_it(*go, fails="has no pitch"); a["pitch"] = 9; self.assertEqual(self.asked(), [])
+        self.run_it("speak", fails="does not read text"); tone(self.d / "long.wav", (301, 1)); self.run_it("change", self.d / "long.wav", "--line", "n01", fails="too long")
+        (self.d / "data/broken").touch(); self.run_it(*go, fails="no such luck"); self.assertEqual(self.names(), []); (self.d / "data" / voice.APPLIO_MODEL).unlink(); self.run_it(*go, fails="applio --download")
+        self.v["cast"]["a"]["voice_id"] = "VoiceA"; self.run_it("check", fails="not both")
+
+    def test_applio_voices_and_audition(self):
+        self.put_applio(); shown = self.run_it("applio"); self.assertIn("ta_indictts_spk0", shown); self.assertNotIn("ears_p001", shown); self.assertIn("not for commercial use", self.run_it("applio", "--all")); self.assertNotIn("vctk", self.run_it("applio", "ta"))
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=f=150:d=1.5,volume=0.1", str(self.d / "low.wav")], check=True)
+        self.assertIn('"voice": 5, "pitch": 12', self.run_it("audition", self.d / "low.wav", "--voice", 5, "--voice", 6, "--out", self.d)); self.assertTrue((self.d / "low_5_+12.wav").is_file() and (self.d / "low_6_+0.wav").is_file())
+        self.assertIn("there", self.run_it("audition", self.d / "low.wav", "--voice", 5, "--out", self.d)); self.assertEqual(len(self.asked()), 2)
+        self.run_it("audition", self.d / "low.wav", "--voice", 7, "--out", self.d, fails="choose with --pitch"); self.run_it("audition", self.d / "low.wav", "--voice", 7, "--pitch", -2, "--out", self.d); self.assertTrue((self.d / "low_7_-2.wav").is_file())
+
+    def test_usual_pitch(self):
+        for f in (90, 120, 210, 300):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"aevalsrc=0.02*(sin(2*PI*{f}*t)+0.8*sin(4*PI*{f}*t)+0.5*sin(6*PI*{f}*t)):d=1", str(self.d / "p.wav")], check=True); self.assertAlmostEqual(voice.usual_pitch(self.d / "p.wav"), f, delta=f * .03)
+
     def test_too_long_for_one_request(self):
         tone(self.d / "long.mp3", (301, 1)); self.run_it("change", self.d / "long.mp3", "--line", "n01", "--spend", 9999, fails="too long"); self.assertEqual(self.web.sent, [])
 
@@ -125,6 +170,12 @@ class Voices(unittest.TestCase):
         self.run_it("add", self.d / "all.wav", "--from", 3, "--to", 9, "--line", "n02", fails="not inside the file"); self.assertEqual(len(self.names()), 4)
         self.run_it("build"); t = json.loads((self.d / "audio/build/r001/timing.json").read_text()); a, b = t["lines"]
         self.assertAlmostEqual(a["start_s"], .5, delta=.001); self.assertAlmostEqual(a["end_s"] - a["start_s"], 1.17, delta=.03); self.assertAlmostEqual(b["start_s"] - a["end_s"], .35, delta=.002)
+
+    def test_holes_in_a_recording_keep_their_time(self):
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=f=300:d=3,aselect='not(between(t,1,2))'", "-c:a", "pcm_s16le", str(self.d / "holes.mkv")], check=True)
+        rows = [[float(x) for x in r.split()[1:3]] for r in self.run_it("pauses", self.d / "holes.mkv").splitlines()[1:]]; self.assertEqual(len(rows), 2)
+        for got, want in zip(sum(rows, []), (0, 1, 2, 3)): self.assertAlmostEqual(got, want, delta=.06)
+        voice.cut(self.d / "holes.mkv", self.d / "piece.wav", 0, 2.5); self.assertAlmostEqual(voice.length(self.d / "piece.wav"), 2.5, delta=.01); self.assertAlmostEqual(voice.loud(voice.samples(self.d / "piece.wav"))[-1][0] / voice.RATE, 2, delta=.06)
 
     def test_build_frames_and_sound_agree(self):
         for fps in ([24, 1], [30000, 1001]):
