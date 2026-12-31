@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ai-film",
-  "version": "0.2.0",
-  "description": "Plan, generate, review and edit short films made with AI video models.",
+  "version": "0.3.0",
+  "description": "Plan, voice, generate, review and edit short films made with AI video models.",
   "author": {
     "name": "10hith",
     "url": "https://github.com/10hith"
@@ -15,6 +15,7 @@
     "ai-video",
     "storyboard",
     "previz",
+    "voiceover",
     "video-editing"
   ]
 }

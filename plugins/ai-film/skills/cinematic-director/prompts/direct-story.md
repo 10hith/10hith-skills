@@ -1,6 +1,6 @@
 # Direct a story
 
-Settle first: story, length, aspect ratio, cast, style, target (flat blockout, staged blockout, finished film, video model). If the user names Hybrid 3D Realism, read [../references/hybrid-3d-realism.md](../references/hybrid-3d-realism.md) too. Read the film's own `FILM_PLAN.md` if it has one; its story, shot order and approvals stand. Copy `../examples/repair/plan.json` as a start and save the plan in the film's folder, `films/NAME/direction/plan.json`.
+Settle first: story, length, aspect ratio, cast, style, target (flat blockout, staged blockout, finished film, video model). If the user names Hybrid 3D Realism, read [../references/hybrid-3d-realism.md](../references/hybrid-3d-realism.md) too. Read the film's own `FILM_PLAN.md` if it has one; its story, shot order and approvals stand. If the film has a voice, its recording comes before the shots: [film-voice](../../film-voice/SKILL.md). Copy `../examples/repair/plan.json` as a start and save the plan in the film's folder, `films/NAME/direction/plan.json`.
 
 ## 1. Feelings before cameras
 Split the story into scenes and beats. For each beat fill in objective, obstacle, what becomes known, each character's feeling before and after, what the audience should feel, and the order in which the eye should travel. If nothing changes, it is not a beat.
@@ -14,6 +14,7 @@ Each shot needs a `reason` and one thing the viewer `learns`. Then:
 - Lens and move only after the attention order is clear. A camera that stands still needs no excuse; one that moves does.
 - `continuity`: start each shot from the end of the last one: side of the screen, gaze, pose, who holds what.
 - Leave the last reaction readable. Count it in frames.
+- With a narration, the shots of a scene add up to that scene's `frames` in the agreed `audio/build/rNNN/timing.json`. If they need more, change the silences there and build again, not the shots alone.
 - Graphics: read [../motion/guide.md](../motion/guide.md) only if a beat may need one. "None, because ..." is a good answer.
 
 ## Only for two sides: battles, chases, games

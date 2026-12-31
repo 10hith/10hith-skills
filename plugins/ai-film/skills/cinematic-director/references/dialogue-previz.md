@@ -8,7 +8,7 @@ Write the line before the scene starts, even if the audience will never hear it.
 
 ## Put rough voices against the picture early
 
-1. When the user wants ElevenLabs, use distinct voices and its timestamped dialogue output for a rehearsal. Keep the exact script, voice IDs, original take and alignment under the film’s audio folder. Use the account authorised for that project. Never put credentials in film files.
+1. Make the voices with [film-voice](../../film-voice/SKILL.md): distinct voices, every take kept under the film’s audio folder, and line times in frames. Use the account authorised for that project. Never put credentials in film files.
 2. Listen through. Compare the decoded words to the script. Directions, pauses and chuckles can move the audible onset relative to the character timestamps. Use the waveform to locate gaps, then confirm by ear. A second speaker may enter before the first camera move has finished.
 3. Split at quiet gaps. Move phrases to their acting cues and use small tempo changes only where needed. Check the stressed vowel against the jaw opening, the end consonant against the mouth closing, and where the listener stops laughing. Save the edit recipe separately from the take. Keep a silent picture master and a muxed dialogue review for the same revision.
 4. Derive SRT cues from the **edited mix**. Split a line around a meaningful pause if a later phrase reveals the joke. Keep the subtitle off screen during the reaction. Match the WAV to the entire picture duration, including the quiet tail. For an extended reaction, hold the audio timing and extend the tail. No new voice generation is needed.

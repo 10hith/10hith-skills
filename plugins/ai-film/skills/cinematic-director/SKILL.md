@@ -48,12 +48,13 @@ python3 "$S/test_cine.py"                              # after changing this ski
 
 ## Which skill does what
 
-`film-editor`, `film-review` and `issue-muse-job` come in the same plugin. The others may be missing: check the list of available skills, and say so if a needed one is not there.
+`film-voice`, `film-editor`, `film-review` and `issue-muse-job` come in the same plugin. The others may be missing: check the list of available skills, and say so if a needed one is not there.
 
 This skill decides **what the audience should see and feel, and when**. Others make it. Hand over the plan, with its shot ids and frame counts unchanged.
 
 | Need | Skill |
 |---|---|
+| Narration and character voices, and how long each scene lasts because of them. Before the shots | [film-voice](../film-voice/SKILL.md) |
 | A blockout with moving cameras, walking and a live page for the user's comments | `previz-blockout` |
 | The whole film: clips, motion-graphics pieces between them, voiceover, music and captions on one timeline | [film-editor](../film-editor/SKILL.md), its `references/hyperframes.md` |
 | The finished film with modelled characters on painted backgrounds | `painted-set-film`, if the project has it: the plan fills its step 1 |

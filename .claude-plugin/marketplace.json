@@ -9,7 +9,7 @@
     {
       "name": "ai-film",
       "source": "./plugins/ai-film",
-      "description": "Plan, generate, review and edit short films made with AI video models.",
+      "description": "Plan, voice, generate, review and edit short films made with AI video models.",
       "category": "productivity"
     },
     {

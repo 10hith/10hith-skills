@@ -1,10 +1,11 @@
 # AI Film
 
-Four skills that take a short film from story to finished cut with an AI video model.
+Five skills that take a short film from story to finished cut with an AI video model.
 
 | Skill | What it does |
 | --- | --- |
 | `cinematic-director` | Studies films, turns a story into beats and a checked shot plan, and writes blockouts and prompts. |
+| `film-voice` | Turns recorded lines into each character's voice with ElevenLabs, and times the scenes from them. |
 | `issue-muse-job` | Checks and packages one Muse picture or video job, and sends it only after an explicit yes. |
 | `film-review` | Reviews clips against the plan, with frame numbers. |
 | `film-editor` | Keeps the storyboard, cut list, clip versions and subtitles, and joins the film. |
@@ -19,6 +20,7 @@ Python 3 and ffmpeg for everything. The rest is only for some jobs:
 | --- | --- |
 | Drawing blockouts | clang++ and the Previz Dashboard, a separate local tool that is not included. Set `PREVIZ_DASHBOARD` to its folder; the default is `~/misc/previz-dashboard`. |
 | Sending to Muse | macOS, the Muse app and `agent-desktop` |
+| Changing or making voices | An ElevenLabs account and API key, kept in `ELEVENLABS_API_KEY` or in Keychain as `elevenlabs-api-key` |
 | Films with graphics, voice or captions | Node.js, HyperFrames and its skills |
 | Measuring camera drift | numpy |
 

@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "film": "tumbler",
+ "fps": [24, 1],
+ "lead": 0.5,
+ "gap": 0.35,
+ "tail": 1.0,
+ "cast": {
+  "narrator": {
+   "name": "The name shown by `voices`",
+   "voice_id": "REPLACEwithVoiceId1",
+   "change": {"model": "eleven_voice_changer_v2", "remove_background_noise": true}
+  },
+  "mother": {
+   "name": "Another voice, clearly different",
+   "voice_id": "REPLACEwithVoiceId2",
+   "change": {"model": "eleven_multilingual_sts_v2", "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0}},
+   "note": "The older model, with the sliders of the website"
+  }
+ },
+ "lines": [
+  {"id": "n01", "scene": "s1", "who": "narrator", "text": "ಅವನು ಲೋಟವನ್ನು ಎತ್ತಿಕೊಂಡನು.", "after": 0.8},
+  {"id": "m01", "scene": "s1", "who": "mother", "text": "ಅದು ಹಾಲಲ್ಲ, ಅಕ್ಕಿ ತೊಳೆದ ನೀರು."},
+  {"id": "n02", "scene": "s2", "who": "narrator", "text": "ಅವನು ನಕ್ಕನು."}
+ ]
+}

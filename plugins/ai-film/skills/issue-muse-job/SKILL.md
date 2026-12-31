@@ -22,7 +22,7 @@ Take them from the version the user selected, never from an older draft.
 |---|---|---|
 | Characters, place, props, expressions | `@Image1`, `@Image2`, ... | What to take from each. Look at every picture: whatever it shows can be copied |
 | Blockout, **silent** picture master | `@Video1` | Copy camera, cuts, positions and timing. Never bodies, faces or surfaces |
-| Rough voices | none for Muse Video 2: it had no audio slot on 29 December 2026, and refused a prompt naming `@Audio1` | Words, speaker and times in the prompt. Keep the WAV to compare. If a model with an audio slot appears, use `@Audio1`, as long as the picture |
+| Voices ([film-voice](../film-voice/SKILL.md)) | none for Muse Video 2: it had no audio slot on 29 December 2026, and refused a prompt naming `@Audio1` | Words, speaker and times in the prompt. Keep the WAV to compare. If a model with an audio slot appears, use `@Audio1`, as long as the picture |
 | SRT | none, timing notes | Its exact words and times also stand in the prompt. No captions on screen |
 
 A blockout video keeps camera moves but its look has leaked into earlier clips. Tell the user this trade-off when attaching it. The other way is one checked still for each shot and no video. Their choice stands.

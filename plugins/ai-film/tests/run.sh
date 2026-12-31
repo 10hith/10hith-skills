@@ -4,7 +4,7 @@ set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 export PYTHONDONTWRITEBYTECODE=1
 fail=0
-for t in "$root"/skills/{cinematic-director,issue-muse-job}/scripts/test_*.py; do
+for t in "$root"/skills/{cinematic-director,film-voice,issue-muse-job}/scripts/test_*.py; do
 	echo "-- ${t#"$root/skills/"}"; python3 "$t" || fail=1
 done
 

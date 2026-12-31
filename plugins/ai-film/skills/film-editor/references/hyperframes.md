@@ -30,7 +30,7 @@ E="<film-editor skill's folder>/scripts/edit.sh"
 The folder's name is the title in the editor, so do not call it just `edit`. After a restart of the Mac the address is dead: `open` again.
 
 ## Steps
-1. **Voice first.** The approved script and its recording set the length of every piece. Without them, lengths are a guess; say so.
+1. **Voice first.** The approved script and its recording set the length of every piece: use the agreed `audio/build/rNNN/` from [film-voice](../../film-voice/SKILL.md). Without them, lengths are a guess; say so.
 2. **Lay out the pieces** in `index.html`: one `<video>` for each clip, one file in `compositions/` for each graphic. Put `data-fps` of the clips on the root (24 for Muse clips; HyperFrames assumes 30). Starts and lengths are whole frames written in seconds: at 24 fps, multiples of 1/24.
 3. **Blockouts as stand-ins.** Where a clip is not made yet, export the blockout and put it there with `clip`. The user can judge the whole film before anything is generated. This also tells how long each clip has to be.
 4. **Graphics.** Only where something is explained better than a shot can. Take colours and meaning from the film (in Panipat red dots are Lodi, teal ones Babur). Words shown on screen are facts to be checked like any other.

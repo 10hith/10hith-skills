@@ -68,4 +68,4 @@ Build it from `timeline.json` with ffmpeg: trim each clip by its `in`/`out` fram
 
 ## Related skills
 
-`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` (installed for this user: how HyperFrames works), `film-review` (find the gaps), `cinematic-director` (story to shots, plans, blockouts), `previz-blockout` (blockout clips), `painted-set-film`, if the project has it (3D characters on painted backgrounds).
+`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` (installed for this user: how HyperFrames works), [film-voice](../film-voice/SKILL.md) (narration and voices, with timings and subtitles), `film-review` (find the gaps), `cinematic-director` (story to shots, plans, blockouts), `previz-blockout` (blockout clips), `painted-set-film`, if the project has it (3D characters on painted backgrounds).
