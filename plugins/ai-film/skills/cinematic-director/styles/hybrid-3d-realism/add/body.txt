@@ -1,0 +1,21 @@
+Animate the character with grounded, naturalistic human body mechanics.
+
+Maintain believable skeletal articulation, balance, physical weight, gravity, acceleration, deceleration and inertia.
+
+Movement should originate from coordinated changes in the body's centre of mass.
+
+When standing, the character shifts weight forward, establishes foot support and rises through the hips and knees.
+
+When walking or running, maintain convincing foot placement, stride length, ground contact, pelvic movement and counter-rotation of the shoulders.
+
+When stopping, allow the body to absorb momentum naturally.
+
+When turning, coordinate the eyes, head, shoulders, torso, hips and feet.
+
+~ Maintain believable movement of clothing, hair and accessories in response to the character's actions.
+
+~ Preserve contact with the physical environment.
+
+Avoid foot sliding, floating, weightless movement, rubber-like limbs, mechanical symmetry and instantaneous changes in direction.
+
+Retain the stylised character design throughout all physical movement.

@@ -1,0 +1,21 @@
+Using the supplied approved character reference, generate the same character wearing the following wardrobe:
+
+{{wardrobe_description}}
+
+Preserve the exact character identity, face, head proportions, hairstyle, skin tone, facial hair, age, height, build and body proportions.
+
+Change only the requested clothing, footwear and accessories.
+
+Maintain the established Hybrid 3D Realism character design.
+
+~ Clothing must exhibit realistic material properties, natural fabric texture, stitching, folds, thickness, gravity and physical contact with the body.
+
+~ The wardrobe should reflect the character's personality, social background, location, weather and circumstances.
+
+Present the character against a neutral studio background with balanced lighting.
+
+Generate full-body views: {{views}}
+
+Do not reinterpret or redesign the character.
+
+Do not alter the character's underlying body shape to accommodate the new clothing.

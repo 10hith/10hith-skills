@@ -1,0 +1,27 @@
+Create a photorealistic cinematic photograph of a typical Bengaluru auto-rickshaw and its surrounding street environment.
+
+Authentic green and yellow auto-rickshaw with realistic painted metal bodywork, black canopy, practical passenger seating, fare meter, rear-view mirrors, dashboard decorations and naturally worn interior surfaces.
+
+Realistic scratches, dust accumulation, fabric wear, rubber seals, metal joints and signs of regular commercial use.
+
+Surrounding Bengaluru traffic containing authentic motorcycles, scooters, cars, buses and roadside commercial buildings.
+
+Locally appropriate Kannada and English signage where visible.
+
+Authentic road markings, uneven asphalt, roadside trees, overhead cables and practical urban infrastructure.
+
+{{specific_location}}
+
+{{time_of_day_and_weather}}
+
+{{camera_position}}
+
+{{composition}}
+
+Maintain realistic vehicle dimensions, passenger seating positions, entry points and road geometry.
+
+The image must appear to be a photograph captured on location in Bengaluru.
+
+Preserve space for subsequent placement of the required driver and passenger characters.
+
+All vehicles, streets, buildings and physical objects must retain complete photographic realism.

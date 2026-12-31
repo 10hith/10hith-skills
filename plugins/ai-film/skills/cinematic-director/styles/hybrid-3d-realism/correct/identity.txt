@@ -1,0 +1,9 @@
+Correct the character's identity using the supplied approved character reference.
+
+Restore the exact facial geometry, eye shape, eyebrow design, nose, jawline, hairstyle, facial hair, skin tone and stylised CGI material treatment.
+
+Preserve the existing composition, environment, lighting, wardrobe, posture, action and camera position.
+
+Change only the features that have drifted from the approved character identity.
+
+{{preserve}}

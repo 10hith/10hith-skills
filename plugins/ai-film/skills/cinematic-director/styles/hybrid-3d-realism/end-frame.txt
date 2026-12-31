@@ -1,0 +1,5 @@
+This image is the closing frame of a cinematic video sequence. The action has just finished:
+
+{{action}}
+
+Show the settled state after it. Keep the characters, clothing, light, room layout and lens of the supplied opening frame.

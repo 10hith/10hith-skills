@@ -1,0 +1,67 @@
+Create a completely photorealistic cinematic photograph of the following real-world location.
+
+LOCATION
+
+{{location_description}}
+
+GEOGRAPHY AND CULTURAL CONTEXT
+
+{{geographical_context}}
+
+TIME OF DAY
+
+{{time_of_day}}
+
+WEATHER
+
+{{weather}}
+
+ENVIRONMENTAL DETAILS
+
+{{environment_details}}
+
+ARCHITECTURE AND SPATIAL LAYOUT
+
+{{architecture_and_layout}}
+
+FURNITURE AND OBJECTS
+
+{{furniture_and_objects}}
+
+SURFACE AND MATERIAL DETAILS
+
+{{material_details}}
+
+LIGHTING
+
+{{lighting_description}}
+
+CAMERA
+
+{{camera_description}}
+
+COMPOSITION
+
+{{composition_description}}
+
+PHOTOGRAPHIC REALISM
+
+The image must look like a genuine photograph of a real physical location captured using a professional digital cinema camera.
+
+Preserve physically accurate materials, realistic surface imperfections, natural ageing, small scratches, dust, fabric texture, uneven surfaces and believable everyday wear.
+
+~ Use authentic architectural construction, real-world object proportions, practical furniture placement and believable spatial relationships.
+
+Maintain natural environmental lighting, physically plausible shadows, realistic reflections, ambient colour bounce and natural exposure.
+
+~ The environment should feel lived-in, functional, culturally authentic and naturally arranged.
+
+~ Avoid excessive cleanliness, artificial symmetry, generic showroom staging and decorative arrangements that feel deliberately manufactured.
+
+~ Use realistic lens characteristics, natural perspective, filmic dynamic range and restrained cinematic colour grading.
+
+~ The image must resemble live-action location photography.
+
+No people unless explicitly specified.
+
+No watermarks.

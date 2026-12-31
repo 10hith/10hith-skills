@@ -1,0 +1,37 @@
+The character interacts with the following physical object:
+
+{{object_description}}
+
+The object begins at:
+
+{{initial_object_position}}
+
+The character uses:
+
+{{hand_or_body_part}}
+
+The intended interaction is:
+
+{{interaction_description}}
+
+The character first directs attention towards the object.
+
+The hand approaches along a physically plausible path.
+
+~ The wrist and fingers orient naturally to the object's shape and position.
+
+Establish visible physical contact before moving the object.
+
+Maintain a convincing grip, appropriate finger placement and believable object weight.
+
+The object moves consistently with the character's hand until it is deliberately released.
+
+~ Preserve the object's dimensions, material, shape, colour and identity throughout the interaction.
+
+~ Maintain realistic contact shadows, occlusion, reflections and collision behaviour.
+
+The final object position is:
+
+{{final_object_position}}
+
+Avoid object duplication, disappearance, shape changes, penetration through fingers, floating, sliding and unexplained movement.

@@ -1,0 +1,50 @@
+Using the supplied environment reference images, generate a new photographic camera angle of the exact same physical location.
+
+~ Treat the reference images as evidence of a single persistent three-dimensional environment.
+
+Preserve the approved layout, seen from above:
+
+{{layout}}
+
+Preserve the existing:
+
+- Architecture.
+- Room proportions.
+- Door positions.
+- Window positions.
+- Furniture.
+- Flooring.
+- Wall materials.
+- Electrical fittings.
+- Appliances.
+- Decorations.
+- Household objects.
+- Surface wear.
+- Lighting direction.
+- Time of day.
+
+NEW CAMERA POSITION
+
+{{camera_position}}
+
+NEW CAMERA ORIENTATION
+
+{{camera_orientation}}
+
+LENS AND FRAMING
+
+{{lens_and_framing}}
+
+The camera has physically moved within the same location.
+
+Reveal previously unseen portions of the environment in a manner consistent with the existing architecture and spatial layout.
+
+Preserve the relative position, dimensions and orientation of all established objects.
+
+Maintain complete photographic realism.
+
+Do not redesign, rearrange, renovate or reinterpret the location.
+
+Do not mirror the existing environment.
+
+Do not introduce unnecessary furniture, openings, windows or architectural features.

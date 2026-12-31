@@ -1,0 +1,54 @@
+{
+  "id": "hybrid-3d-realism",
+  "name": "Hybrid 3D Realism",
+  "rule": "Deliberately stylised 3D people in a completely photographic world. The people never become photographs, the world never becomes animation.",
+  "avoid": {
+    "people": [
+      "photorealistic human actors",
+      "excessive caricature",
+      "childlike facial proportions",
+      "identity drift",
+      "blended facial features",
+      "changed apparent age",
+      "unrequested hairstyle or wardrobe change",
+      "inconsistent scale",
+      "extra fingers or limbs"
+    ],
+    "world": [
+      "animated or cartoon-like environment",
+      "uniform stylisation of the whole frame",
+      "plastic-looking objects",
+      "game-engine look",
+      "illustrated surfaces",
+      "miniature look",
+      "excessive HDR",
+      "glowing edges",
+      "architectural inconsistency"
+    ],
+    "motion": [
+      "foot sliding",
+      "floating or weightless movement",
+      "unnatural joints",
+      "object duplication, disappearance or deformation",
+      "implausible contact",
+      "mechanical blinking",
+      "repetitive facial movement",
+      "unintended lip movement",
+      "wrong speaker",
+      "camera teleportation",
+      "unmotivated camera movement",
+      "unexplained lighting change",
+      "background transformation",
+      "unintended cuts"
+    ],
+    "extension": [
+      "repeated action",
+      "pose or expression reset"
+    ],
+    "frame": [
+      "subtitles",
+      "watermarks",
+      "decorative graphics"
+    ]
+  }
+}

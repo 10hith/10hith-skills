@@ -1,0 +1,57 @@
+Premium cinematic hybrid animation combining stylised 3D animated human characters with fully photorealistic live-action-quality environments.
+
+~ The visual result should resemble a professionally produced live-action film containing sophisticated CGI human characters seamlessly composited into real photographed locations.
+
+CHARACTERS
+
+Grounded stylised 3D adult human characters with believable anatomy, subtly exaggerated facial proportions, expressive eyebrows, slightly enlarged eyes, distinctive silhouettes and sculpted hair.
+
+~ Sophisticated character design combining cinematic realism with controlled caricature.
+
+~ Highly expressive facial animation, subtle emotional nuances and naturalistic body movement.
+
+Characters must remain unmistakably animated while retaining believable human anatomy, physical weight, age, personality and emotional depth.
+
+~ Maintain stylised skin shading, intentional facial shapes, designed facial proportions and expressive eyes.
+
+~ Clothing should retain realistic fabric behaviour, natural folds, stitching, material texture, gravity and physical interaction with the body.
+
+ENVIRONMENT
+
+Completely photorealistic real-world environments with authentic {{place}} architecture, streets, vehicles, furniture and everyday objects.
+
+All non-character elements must exhibit photographic realism, physically accurate materials, natural wear, surface imperfections and realistic textures.
+
+~ The environment should look indistinguishable from footage captured on a professional cinema camera.
+
+LIGHTING AND INTEGRATION
+
+Seamlessly integrate the stylised characters into the photorealistic environment.
+
+Physically accurate shared lighting, environmental colour bounce, contact shadows, ambient occlusion, realistic reflections and natural interaction between characters and physical objects.
+
+~ Characters must feel physically present within the photographed environment.
+
+~ Match the intensity, direction, softness, colour temperature and exposure of the environmental lighting.
+
+~ Maintain realistic light interaction without removing the intentional stylisation of the characters.
+
+~ CINEMATOGRAPHY
+
+~ Live-action cinematic camera language, realistic lens characteristics, natural depth of field, physically plausible motion blur, filmic dynamic range and professional cinematic colour grading.
+
+~ Use intentional composition, motivated camera movement and believable spatial perspective.
+
+STYLE SEPARATION
+
+Apply artistic stylisation exclusively to human characters.
+
+~ Maintain full photographic realism for all environments, vehicles, architecture, props, food, vegetation, weather and physical objects.
+
+~ Preserve this visual separation consistently across every frame.
+
+The physical world must never gradually acquire an animated appearance.
+
+The animated characters must never gradually acquire a photorealistic human appearance.
+
+~ Preserve the deliberate contrast between the animated characters and the photographic world.

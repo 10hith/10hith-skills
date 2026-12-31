@@ -1,0 +1,21 @@
+Preserve the existing character identity, body movement, environment, lighting, camera position and physical action.
+
+Refine only the facial performance and associated subtle head movement.
+
+The intended emotional progression is:
+
+{{corrected_emotional_progression}}
+
+The intended emotional timing is:
+
+{{corrected_timing}}
+
+The character should communicate:
+
+{{emotional_subtext}}
+
+Maintain the established facial geometry and stylised CGI appearance.
+
+Preserve natural facial asymmetry and believable transitions between expressions.
+
+{{preserve}}

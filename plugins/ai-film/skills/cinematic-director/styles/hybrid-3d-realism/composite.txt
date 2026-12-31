@@ -1,0 +1,55 @@
+Create a cinematic live-action and CGI composite.
+
+Use the supplied photographic environment and stylised 3D character reference images. Create a single cohesive frame of deliberately stylised animated human characters naturally integrated into a completely photorealistic physical environment.
+
+{{inputs}}
+
+ENVIRONMENT
+
+{{environment}}
+
+Preserve the supplied environment's photographic appearance, architecture, furniture, materials, surface details, lighting and spatial layout.
+
+CHARACTERS
+
+{{cast}}
+
+Preserve each supplied character's exact animated design, facial proportions, sculpted hair, expressive eyes, distinctive features, skin materials, body proportions and approved wardrobe.
+
+{{many}}
+
+INTERACTION AND PROPS
+
+{{props}}
+
+CAMERA AND COMPOSITION
+
+{{camera}}
+
+{{moment}}
+
+LIGHTING AND INTEGRATION
+
+Match each character's illumination, contact shadows, reflections, occlusion and ambient light to the photographed environment.
+
+~ Create realistic contact between characters and floors, furniture, clothing and physical objects.
+
+~ Ensure convincing weight distribution, natural posture, anatomically plausible hand placement and correct perspective.
+
+~ Where a character sits on furniture, represent appropriate cushion compression, fabric deformation and contact shadows.
+
+~ Where a character touches or holds an object, preserve the object's real-world shape, scale, material properties and physical relationship with the hand.
+
+~ Maintain physically believable foreground and background occlusion.
+
+STYLE SEPARATION
+
+The characters are deliberately visible CGI characters composited into a real photographed environment. Everything except the human characters must retain photographic realism.
+
+Do not convert the photographic environment into an animated environment. Do not convert the stylised characters into photorealistic human actors.
+
+~ Do not blend the visual treatment of the characters and environment into a uniform art style.
+
+~ The result should resemble a professionally produced live-action film frame containing high-quality stylised CGI human characters.
+
+One frame, {{size}}. No watermarks, captions, decorative borders or graphical elements.

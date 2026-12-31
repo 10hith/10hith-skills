@@ -9,6 +9,8 @@ One job is one generation. A small manifest, `job.json`, lists its files; `scrip
 
 Muse is an agent that reads this Mac. **Reading a file is not the same as giving it to the generator.** A file under "review for timing" may never reach the model. Everything the model needs is an attachment with a slot (`@Image1`, `@Video1`, `@Audio1`), and the prompt says what to take from each slot.
 
+For Hybrid 3D Realism use the exported job in its original folder. The checks compare the prompt, timing, attachment roles and files with the pinned handoff. They recheck any approved previous ending before writing, verifying or claiming a job. Re-export if the checks fail. Both image and video jobs in this workflow allow one generation. Never retry automatically.
+
 ## 1. Choose the inputs
 
 Take them from the version the user selected, never from an older draft.
@@ -42,7 +44,9 @@ A video model makes a weak shot weaker. Before writing the prompt, in the Previz
 
 ## 3. Write the manifest and prompt
 
-Put both in a new folder, `films/NAME/video-model/REVISION/issue/` (pictures: `films/NAME/art/jobs/JOB/`). [A filled example](examples/job.json); it shows every field, but Muse has since refused `@Audio1`. File paths are relative to the manifest.
+A shot exported by `cinematic-director` in a style has a checked `job.json` in its revision folder already, and so do its pictures. Go on with step 4. To change it, change the plan.
+
+Otherwise put both in a new folder, `films/NAME/video-model/REVISION/issue/` (pictures: `films/NAME/art/jobs/JOB/`). [A filled example](examples/job.json); it shows every field, but Muse has since refused `@Audio1`. File paths are relative to the manifest.
 
 | Field | Meaning |
 |---|---|
@@ -51,6 +55,8 @@ Put both in a new folder, `films/NAME/video-model/REVISION/issue/` (pictures: `f
 | `size` | `[width, height]` |
 | `prompt` | Prompt file, at most 3,500 characters |
 | `references` | In order: `slot`, `file`, `role`. May be an empty list |
+| `use` | Optional, in a reference: `start`, `end`, `identity`, `guide` and so on. `previous` (the clip to extend) and `motion` (a performance to copy) may have their own length; every other video must match the job frame by frame |
+| `extends` | Only for a native extension: `{"slot": "@Video1", "frames": 120, "result": "full"}`. `frames` is the length of the old clip. `full` means the old and new part come back together, `addition` only the new part. The job's own `frames` is the new part |
 | `output` | New file; its folder exists. An existing file is never overwritten |
 | `frames`, `fps`, `sound` | Video only. `sound` is `native` or `silent` |
 | `srt` | Optional. Each cue's `start–end` in seconds (three decimals, en dash) and its words stand on one line of the prompt |
@@ -75,7 +81,7 @@ The script checks that files exist and decode, prompt slots equal attachments, f
 - Are the picture, sound and SRT from the same cut?
 - Does the prompt tell the same events in the same order, with the right person speaking and visible?
 
-Report to the user: the attachments with roles, prompt length, what was checked, and what is not known. Four pictures and one silent video together have worked. For any other mix, whether Muse accepts it is **not known** until Muse answers; the message tells it to stop and report a slot it cannot attach. Link the prompt and message.
+Report to the user: the attachments with roles, prompt length, what was checked, and what is not known. Four pictures and one silent video together have worked. A native extension, a closing frame and a motion reference have not been confirmed either. For any other mix, whether Muse accepts it is **not known** until Muse answers; the message tells it to stop and report a slot it cannot attach. Link the prompt and message.
 
 If anything changes after `write`, make a new `issue` folder (`issue-r2`). `verify` refuses changed inputs.
 

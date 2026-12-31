@@ -1,6 +1,6 @@
 # Direct a story
 
-Settle first: story, length, aspect ratio, cast, style, target (flat blockout, staged blockout, finished film, video model). Read the film's own `FILM_PLAN.md` if it has one; its story, shot order and approvals stand. Copy `../examples/repair/plan.json` as a start and save the plan in the film's folder, `films/NAME/direction/plan.json`.
+Settle first: story, length, aspect ratio, cast, style, target (flat blockout, staged blockout, finished film, video model). If the user names Hybrid 3D Realism, read [../references/hybrid-3d-realism.md](../references/hybrid-3d-realism.md) too. Read the film's own `FILM_PLAN.md` if it has one; its story, shot order and approvals stand. Copy `../examples/repair/plan.json` as a start and save the plan in the film's folder, `films/NAME/direction/plan.json`.
 
 ## 1. Feelings before cameras
 Split the story into scenes and beats. For each beat fill in objective, obstacle, what becomes known, each character's feeling before and after, what the audience should feel, and the order in which the eye should travel. If nothing changes, it is not a beat.

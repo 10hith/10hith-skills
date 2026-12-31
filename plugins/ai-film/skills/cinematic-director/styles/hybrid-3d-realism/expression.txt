@@ -1,0 +1,27 @@
+Create a professional facial expression reference sheet for the supplied stylised 3D animated character.
+
+Preserve the exact character identity, facial geometry, hairstyle, skin materials and facial proportions from the supplied reference.
+
+The character must remain unmistakably the same individual across every expression.
+
+Use consistent frontal camera placement, identical lighting, identical framing and an unobstructed view of the entire face.
+
+Generate distinct, anatomically coherent expressions representing:
+
+{{views}}
+
+Each expression should involve coordinated changes in eyebrow position, eyelid tension, eye direction, cheek movement, nose movement, lip shape, jaw position and facial muscle tension.
+
+Preserve natural facial anatomy.
+
+~ Allow expressive cinematic exaggeration while maintaining the character's established identity.
+
+~ Ensure the expressions communicate clearly at mobile-screen viewing sizes.
+
+Avoid mechanically symmetrical expressions.
+
+~ Avoid generic emoji-like facial poses.
+
+Avoid changing the underlying facial structure.
+
+Maintain the established Hybrid 3D Realism character treatment throughout.

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "flat",
+  "kind": "location",
+  "name": "The family flat",
+  "about": "A lived-in middle-class flat: living room, dining space and kitchen in a row",
+  "facts": {
+    "light": "afternoon sun from the window",
+    "rooms": [
+      {
+        "id": "living-room",
+        "connects": [
+          "dining"
+        ]
+      },
+      {
+        "id": "dining",
+        "connects": [
+          "living-room",
+          "kitchen"
+        ]
+      },
+      {
+        "id": "kitchen",
+        "connects": [
+          "dining"
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "id": "sofa",
+        "room": "living-room",
+        "at": [
+          0.2,
+          0.3
+        ]
+      },
+      {
+        "id": "showcase",
+        "room": "living-room",
+        "at": [
+          0.5,
+          0.1
+        ]
+      },
+      {
+        "id": "window",
+        "room": "living-room",
+        "at": [
+          0.9,
+          0.3
+        ]
+      }
+    ]
+  },
+  "views": [
+    {
+      "file": "living-room.png",
+      "role": "place",
+      "shows": [
+        "living room"
+      ],
+      "room": "living-room",
+      "camera": {
+        "from": [
+          0.5,
+          0.9
+        ],
+        "to": [
+          0.5,
+          0.1
+        ]
+      },
+      "left_to_right": [
+        "sofa",
+        "showcase",
+        "window"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 **Plan many times, generate once.** Steps 1 to 6 are repeated until nothing is left to change. Steps 7 to 9 happen once.
 
-1. `cine.py check PLAN`.
+1. `cine.py check PLAN`. A plan with a `style` goes on with [hybrid-3d-realism.md](hybrid-3d-realism.md).
 2. `cine.py export PLAN [--shot ID] [--generator generic|muse]`. Read `prompt.txt` as if you knew nothing else: does it tell the same events in the same order?
 3. Locked camera: `cine.py render shots/ID/rNNN --size 960x540` (a few seconds). Moving camera: see [../adapters/previz-dashboard.md](../adapters/previz-dashboard.md).
    **An action is rendered twice: held, then moving.** First with `step` on everything that moves: can the action be followed, and is the rhythm right? Change poses and frames until it is. Then choose the curves and render again.

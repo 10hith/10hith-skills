@@ -1,0 +1,21 @@
+The camera follows the character naturally as they move through the environment.
+
+Begin from the established camera position.
+
+Maintain a believable camera-to-subject distance and a consistent visual relationship with the character.
+
+Use smooth operator-like movement with subtle physical inertia.
+
+Allow the camera to respond naturally to the character's acceleration, turns and changes in direction.
+
+Maintain realistic perspective, environmental parallax, foreground occlusion and lens behaviour.
+
+~ Reveal new portions of the environment gradually as the character and camera move.
+
+~ Preserve spatial continuity between connected locations.
+
+Keep the character's important gestures and facial reactions readable.
+
+Avoid arbitrary zooms, abrupt camera rotations, unmotivated reframing and physically impossible camera movement.
+
+~ Preserve the distinctive visual separation between the stylised character and the photographic physical world.

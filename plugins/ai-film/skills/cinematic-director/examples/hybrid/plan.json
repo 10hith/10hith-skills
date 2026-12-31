@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "film": "tumbler",
+  "title": "The tumbler",
+  "fps": [
+    24,
+    1
+  ],
+  "canvas": [
+    1080,
+    1920
+  ],
+  "look": "Warm afternoon light.",
+  "style": "hybrid-3d-realism",
+  "setting": {
+    "place": "Bengaluru, Karnataka, India",
+    "language": "Kannada"
+  },
+  "assumptions": [
+    "Made up for practice. The assets named here do not exist until somebody approves them."
+  ],
+  "registry": {
+    "son": {
+      "kind": "character",
+      "description": "a thin engineer of thirty with round glasses",
+      "approved": "arun@1",
+      "wardrobe": "arun-home@1"
+    },
+    "home": {
+      "kind": "set",
+      "description": "a lived-in living room with a patterned sofa",
+      "approved": "flat@1"
+    },
+    "kitchen": {
+      "kind": "set",
+      "description": "the small, well-used kitchen of the same flat",
+      "approved": "flat-kitchen@1"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "place": "A family flat, living room and kitchen",
+      "summary": "He drinks from the wrong tumbler."
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "scene": "s1",
+      "objective": "Drink some water",
+      "obstacle": "It is something else",
+      "information_change": "it is not water",
+      "emotions": {
+        "son": [
+          "calm",
+          "disgust"
+        ]
+      },
+      "audience": "Laughs, then feels it",
+      "attention": [
+        "his eyes",
+        "the tumbler",
+        "his mouth"
+      ],
+      "patterns": [],
+      "pattern_reason": "One plain action and its reaction need no pattern."
+    }
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "beats": [
+        "b1"
+      ],
+      "frames": 120,
+      "reason": "He tastes what he was given",
+      "learns": "It was not water",
+      "camera_sees": "He sits on the sofa beside a low table.",
+      "camera": {
+        "mode": "locked",
+        "framing": "medium wide"
+      },
+      "composition": "He is left of centre.",
+      "cast": [
+        "son"
+      ],
+      "blocking": "Sofa left, coffee table in front of him",
+      "events": [
+        {
+          "frame": 0,
+          "who": "son",
+          "does": "He sits up reluctantly and puts his feet on the floor.",
+          "layer": "performance",
+          "end_frame": 36
+        },
+        {
+          "frame": 36,
+          "who": "son",
+          "does": "He looks at the tumbler, reaches for it with his right hand and drinks.",
+          "layer": "performance",
+          "end_frame": 84
+        },
+        {
+          "frame": 84,
+          "who": "son",
+          "does": "He puts the tumbler down. Disgust spreads over his face.",
+          "layer": "performance",
+          "end_frame": 120
+        }
+      ],
+      "graphics": {
+        "purpose": "None, the face tells it.",
+        "items": []
+      },
+      "constraints": {
+        "fixed": [
+          "one steel tumbler"
+        ],
+        "flexible": [
+          "breathing"
+        ]
+      },
+      "continuity": {
+        "in": {},
+        "out": {
+          "son": {
+            "feeling": "disgust"
+          }
+        },
+        "changes": []
+      },
+      "nodes": [],
+      "tracks": [],
+      "hybrid": {
+        "why": "The approved picture already shows him, the room and the light",
+        "route": "image",
+        "start": "art/S1-start.png",
+        "place": "home",
+        "opening": {
+          "cast": {
+            "son": {
+              "position": "on the left of the sofa",
+              "posture": "legs up on the sofa, leaning back",
+              "expression": "suspicious",
+              "gaze": "past the camera to the right",
+              "hands": "both on his knees"
+            }
+          },
+          "props": "A stainless steel tumbler stands on the coffee table, within reach of his right hand"
+        },
+        "end_state": "He sits upright, the tumbler is back on the table, his face is twisted with disgust"
+      }
+    },
+    {
+      "id": "S2",
+      "beats": [
+        "b1"
+      ],
+      "frames": 192,
+      "reason": "The taste drives him out",
+      "learns": "How bad it was",
+      "camera_sees": "He runs from the living room through the dining space to the kitchen sink.",
+      "camera": {
+        "mode": "track",
+        "framing": "medium wide",
+        "move": "follows behind him and stops at the kitchen door"
+      },
+      "composition": "He stays in the middle third.",
+      "cast": [
+        "son"
+      ],
+      "blocking": "Living room, dining space, kitchen",
+      "events": [
+        {
+          "frame": 0,
+          "who": "son",
+          "does": "He covers his mouth and gets up.",
+          "layer": "performance",
+          "end_frame": 48
+        },
+        {
+          "frame": 48,
+          "who": "son",
+          "does": "He hurries to the kitchen.",
+          "layer": "performance",
+          "end_frame": 144
+        },
+        {
+          "frame": 144,
+          "who": "son",
+          "does": "He bends over the sink.",
+          "layer": "performance",
+          "end_frame": 192
+        }
+      ],
+      "graphics": {
+        "purpose": "None, the face tells it.",
+        "items": []
+      },
+      "constraints": {
+        "fixed": [
+          "one steel tumbler"
+        ],
+        "flexible": [
+          "breathing"
+        ]
+      },
+      "continuity": {
+        "in": {
+          "son": {
+            "feeling": "disgust"
+          }
+        },
+        "out": {},
+        "changes": []
+      },
+      "nodes": [],
+      "tracks": [],
+      "hybrid": {
+        "why": "One unbroken run to the sink",
+        "route": "extend",
+        "previous": "S1",
+        "result": "full",
+        "introduce": [
+          "kitchen"
+        ]
+      }
+    }
+  ]
+}

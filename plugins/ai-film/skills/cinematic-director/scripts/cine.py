@@ -15,8 +15,11 @@ import subprocess as sp
 import sys
 import tempfile
 
+import assets as al
 import catalog as ct
+import hybrid as hy
 import library as lb
+import performance as pf
 from library import Refused, check_pattern, check_study, open_library, split_ref
 from records import SKILL, Report, doubles, is_type, load, save, shape_ok
 
@@ -143,6 +146,11 @@ def check_timeline(t, r, registry=None):
         r.warn("tracks", "pose and gaze names were not checked, because a timeline alone has no registry")
     if t["camera"]["mode"] != "locked":
         r.warn("camera.mode", f"{t['camera']['mode']!r} cannot be drawn by the flat blockout. Stage it with the skill previz-blockout")
+
+
+def has_blockout(shot):
+    """Only a shot of a style may do without one."""
+    return bool(shot["nodes"]) or "hybrid" not in shot
 
 
 def timeline_of(plan, shot):
@@ -306,7 +314,12 @@ def check_plan(p, r, lib=None, book=None):
         at = f"shots[{s['id']}]"
         for b in s["beats"]:
             if b not in beats: r.error(at + ".beats", f"unknown beat {b!r}")
-        sub = Report(); t = timeline_of(p, s); check_timeline(t, sub, p["registry"])
+        try: pf.validate(p, s)
+        except ValueError as e: r.error(at, str(e))
+        hy.check(p, s, r)
+        flat = has_blockout(s)
+        sub = Report(); t = timeline_of(p, s)
+        if flat: check_timeline(t, sub, p["registry"])
         for e in sub.errors: r.error(at, e)
         for w in sub.warnings: r.warn(at, w)
         if sub.errors: before = None; continue
@@ -341,7 +354,7 @@ def check_plan(p, r, lib=None, book=None):
         for end, frame in (("in", 0), ("out", last)):
             for who, state in s["continuity"][end].items():
                 for key, want in state.items():
-                    if key not in ("side", "visible", "pose", "gaze"): continue
+                    if key not in ("side", "visible", "pose", "gaze") or not flat: continue
                     got = state_now(t, who, key, frame)
                     if got is None: r.warn(f"{at}.continuity.{end}.{who}.{key}", "cannot be checked; nothing in the timeline sets it")
                     elif got != want: r.error(f"{at}.continuity.{end}.{who}.{key}", f"says {want!r} but frame {frame} has {got!r}")
@@ -390,7 +403,22 @@ def facing_of(p, s, second):
     return out
 
 
-def prompt_of(p, s, generator):
+def colour_key(p, s):
+    key = []
+    for c in [c for c in s["cast"] if c in p["registry"]]:
+        a = p["registry"][c]; two = a.get("front_back")
+        if two: key.append(f"{two['front'].upper()} = front and head, {two['back'].upper()} = back and rear of {c.replace('_', ' ').upper()}: {a['description']}")
+        elif a.get("colour_name"): key.append(f"{a['colour_name'].upper()} = {a['description']}")
+    return key
+
+
+def guide_key(p, s, what):
+    key = colour_key(p, s)
+    return [f"{what} uses colours as labels, never the final look:", *key] if key else []
+
+
+def prompt_of(p, s, generator, got=None):
+    """The prompt of a shot. `got` holds the checked inputs of a shot with a style."""
     g = load(SKILL / "adapters" / "generators.json")
     if generator not in g: sys.exit(f"Unknown generator {generator!r}. Known: {', '.join(g)}")
     g, fps = g[generator], Fraction(*p["fps"])
@@ -398,7 +426,7 @@ def prompt_of(p, s, generator):
     acts = [e for e in s["events"] if e["layer"] == "performance"]
     lines = []
     for i, e in enumerate(acts):
-        end = next((x["frame"] for x in acts[i + 1:] if x["frame"] > e["frame"]), s["frames"])
+        end = e.get("end_frame") or next((x["frame"] for x in acts[i + 1:] if x["frame"] > e["frame"]), s["frames"])
         lines.append(f"{second(e['frame'])}-{second(end)} {e['does']}")
     cam = s["camera"]
     camera = f"Locked camera, {cam['framing']}." if cam["mode"] == "locked" else f"{cam['framing'].capitalize()}. Camera: {cam.get('move', cam['mode'])}."
@@ -407,23 +435,23 @@ def prompt_of(p, s, generator):
     keep = " ".join(x.rstrip(".") + "." for x in s["constraints"]["fixed"])
     free = " ".join(x.rstrip(".") + "." for x in s["constraints"]["flexible"])
     clean = "Leave the image free of text and graphic overlays."
-    facing = facing_of(p, s, second)
+    facing, acting = facing_of(p, s, second), pf.prompt(p, s)
+    if got:
+        key = guide_key(p, s, "The guide") + facing if any(x["role"] == "guide" for x in got["inputs"]) else []
+        try: return hy.prompt(p, s, got, g, lines, camera, acting, key)
+        except ValueError as e: raise ValueError(f"{s['id']}: {e}") from None
     if g["style"] == "prose":
-        body = [camera, s["camera_sees"], "Follow the reference video for framing, positions and timing.", *facing, *lines, "Keep: " + keep, "Free: " + free, p["look"], clean]
+        body = [camera, s["camera_sees"], "Follow the reference video for framing, positions and timing.", *facing, *lines, *([acting] if acting else []), "Keep: " + keep, "Free: " + free, p["look"], clean]
         text = "\n".join(x for x in body if x.split(": ", 1)[-1])
     else:
-        cast = [c for c in s["cast"] if c in p["registry"]]
-        key = []
-        for c in cast:
-            a = p["registry"][c]; two = a.get("front_back")
-            if two: key.append(f"{two['front'].upper()} = front and head, {two['back'].upper()} = back and rear of {c.replace('_', ' ').upper()}: {a['description']}")
-            elif a.get("colour_name"): key.append(f"{a['colour_name'].upper()} = {a['description']}")
+        cast, key = [c for c in s["cast"] if c in p["registry"]], colour_key(p, s)
+        silent = "" if any(e.get("dialogue") or e.get("sound") for e in acts) else "Silent "
         images = [f"IMAGE {i} = {p['registry'][c]['description']}" for i, c in enumerate([c for c in cast if p["registry"][c].get("source")], 1)]
         text = "\n".join([
-            f"Silent {k.numerator}:{k.denominator} animated film, {float(fps):g} fps, exactly {second(s['frames'])} seconds. One shot, no cuts.", "",
+            f"{silent}{k.numerator}:{k.denominator} animated film, {float(fps):g} fps, exactly {second(s['frames'])} seconds. One shot, no cuts.", "",
             "VIDEO 1 is a rough motion guide. Copy its framing, positions, scale and timing. Its colours are labels, never the final look:",
             *key, "GREY = the set.", "Replace every flat shape with finished art. No grey balls, blocks or label colours may remain.", *(["", "WHICH WAY THEY FACE", *facing] if facing else []), *([""] + images if images else []), "",
-            "LOOK: " + p["look"], "", f"SHOT | 0.00-{second(s['frames'])}", "Camera sees: " + s["camera_sees"], camera, *lines, "",
+            "LOOK: " + p["look"], "", f"SHOT | 0.00-{second(s['frames'])}", "Camera sees: " + s["camera_sees"], camera, *lines, *(["", acting] if acting else []), "",
             "KEEP TRUE", keep, *(["FREE", free] if free else []), clean + " No extra cuts, fades or slow motion."])
     limit = g.get("max_chars")
     if limit and len(text) > limit: sys.exit(f"{s['id']}: the prompt has {len(text)} characters, over the {limit} that {generator} takes well. Shorten events or constraints.")
@@ -536,13 +564,14 @@ After generation, check that each graphic still sits on its anchor in the finish
 """
 
 
-def adapter_version(generator):
-    """Changes whenever the model's settings or guide change."""
+def adapter_version(generator, styled=False):
+    """Changes whenever the model's settings or guide change. What only shots with a style use counts only for them."""
     g = load(SKILL / "adapters" / "generators.json")[generator]
+    if not styled: g = {k: v for k, v in g.items() if k in ("style", "max_chars", "guide", "model")}
     return hashlib.sha256((json.dumps(g, sort_keys=True) + (SKILL / g["guide"]).read_text()).encode()).hexdigest()[:8]
 
 
-def export(plan_path, shot_id, out, generator, flag=None):
+def export(plan_path, shot_id, out, generator, flag=None, blockout=False):
     p, r = load(plan_path), Report()
     if generator not in load(SKILL / "adapters" / "generators.json"): sys.exit(f"Unknown generator {generator!r}. Known: {', '.join(load(SKILL / 'adapters' / 'generators.json'))}")
     lib = open_library(flag) if any(b.get("patterns") for b in p.get("beats", [])) else None
@@ -553,33 +582,76 @@ def export(plan_path, shot_id, out, generator, flag=None):
     if not r.show(Path(plan_path).name): sys.exit("Nothing was exported.")
     shots = [s for s in p["shots"] if shot_id in (None, s["id"])]
     if not shots: sys.exit(f"No shot {shot_id!r}. Shots: {', '.join(s['id'] for s in p['shots'])}")
+    waiting = []
     for s in shots:
-        t, before = timeline_of(p, s), pinned_before(book, s["id"])
-        beats = [{**b, "patterns": [pin(lib, x, before) for x in b["patterns"]]} for b in p["beats"] if b["id"] in s["beats"]]
-        pins, advice = sorted({x for b in beats for x in b["patterns"]}), plan_lessons(p, lib, generator, [s]) if lib else []
-        for x in advice: print(f"{s['id']} lesson: {x}")
-        files = {"shot.json": json.dumps({"shot": s, "registry": p["registry"], "look": p["look"], "beats": beats}, indent=2, ensure_ascii=False) + "\n",
-                 "timeline.json": json.dumps(t, indent=2, ensure_ascii=False) + "\n", "prompt.txt": prompt_of(p, s, generator), "passes.md": passes_text(s),
-                 "cpp/shot_data.hpp": shot_data(t, p["registry"]),
-                 "cpp/sequence.cpp": '#include "flat_shot.hpp"\n#include "shot_data.hpp"\npv::Sequence pv::makeSequence(){\n'
-                                     f'    return cine::flat(shot_data(),{cpp(s["camera_sees"])},{cpp(p["look"])});\n}}\n'}
+        with tempfile.TemporaryDirectory() as work:
+            try: export_shot(p, s, r, lib, book, Path(plan_path).resolve().parent, out, generator, blockout, Path(work))
+            except ValueError as e: waiting.append(f"{s['id']}: not exported. {e}")
+            else: save(path, book)     # After each one: the next may ask for the ending of this one.
+    if waiting: sys.exit("\n".join(waiting))
+
+
+def export_shot(p, s, r, lib, book, base, out, generator, blockout, work):
+    """One revision folder. ValueError when the shot has to wait for something; then nothing is written."""
+    t, before, styled, flat = timeline_of(p, s), pinned_before(book, s["id"]), "hybrid" in s, has_blockout(s)
+    if blockout and not flat: raise ValueError("it has no nodes to draw a blockout from")
+    beats = [{**b, "patterns": [pin(lib, x, before) for x in b["patterns"]]} for b in p["beats"] if b["id"] in s["beats"]]
+    pins, advice = sorted({x for b in beats for x in b["patterns"]}), plan_lessons(p, lib, generator, [s]) if lib else []
+    for x in advice: print(f"{s['id']} lesson: {x}")
+    got, note = None, {k: p[k] for k in ("style", "setting") if k in p}
+    if styled and not blockout:
+        import continuity     # Only here: it reads what was exported before.
+        if "previous" in s["hybrid"] and not (out / "manifest.json").is_file(): raise ValueError(f"Export and review {s['hybrid']['previous']} first")
+        got = hy.gather(p, s, base, out, hy.rules_of(generator), work, continuity.approved)
+    files = {"shot.json": json.dumps({"shot": s, "registry": p["registry"], "look": p["look"], "beats": beats, **note}, indent=2, ensure_ascii=False) + "\n",
+             "timeline.json": json.dumps(t, indent=2, ensure_ascii=False) + "\n"}
+    if not blockout: files["prompt.txt"] = prompt_of(p, s, generator, got)
+    if flat:
+        files.update({"passes.md": passes_text(s), "cpp/shot_data.hpp": shot_data(t, p["registry"]),
+                      "cpp/sequence.cpp": '#include "flat_shot.hpp"\n#include "shot_data.hpp"\npv::Sequence pv::makeSequence(){\n'
+                                          f'    return cine::flat(shot_data(),{cpp(s["camera_sees"])},{cpp(p["look"])});\n}}\n'})
         for f in ("timeline.hpp", "flat_shot.hpp", "overlay.cpp"): files["cpp/" + f] = (SKILL / "cpp" / f).read_text()
-        mark = hashlib.sha256(json.dumps([generator, files], sort_keys=True).encode()).hexdigest()[:16]
-        row = book["shots"].setdefault(s["id"], {"revisions": {}})
-        same = next((k for k, x in row["revisions"].items() if x["hash"] == mark), None)
-        if same: row["current"] = same; print(f"{s['id']}: unchanged, {same}"); continue
-        rev = f"r{len(row['revisions']) + 1:03d}"
-        folder = out / s["id"] / rev
+    files.update(pf.export_files(p, s))
+    if got:
+        rules = hy.rules_of(generator)
+        if rules.get("negative") != "no": files["negative.txt"] = hy.avoid(p["style"], ["people", "world", "motion", *(["extension"] if got["previous"] else []), "frame"])
+        files["handoff.json"] = json.dumps(hy.handoff(p, s, got, generator), indent=2, ensure_ascii=False) + "\n"
+    # Files made in the work folder get their final place after the revision is known.
+    mark = hashlib.sha256(json.dumps([generator, files], sort_keys=True).replace(json.dumps(str(work.resolve()))[1:-1], "").encode()).hexdigest()[:16]
+    row = book["shots"].get(s["id"], {"revisions": {}})
+    # A blockout drawn later must not take the place of the revision whose clip is under review.
+    current = lambda rev: row if blockout and row.get("current") and not row["revisions"][row["current"]].get("blockout") else row.update(current=rev)
+    same = next((k for k, x in row["revisions"].items() if x["hash"] == mark), None)
+    if same: current(same); print(f"{s['id']}: unchanged, {same}"); return
+    rev = f"r{len(row['revisions']) + 1:03d}"
+    folder = out / s["id"] / rev
+    files["validation.json"] = json.dumps({"plan": {"errors": [], "warnings": [w for w in r.warnings if f"shots[{s['id']}]" in w or not w.startswith("shots[")]}}, indent=2, ensure_ascii=False) + "\n"
+    if styled:
+        made = [Path(x["path"]) for x in (got or {"inputs": []})["inputs"] if work.resolve() in Path(x["path"]).parents]
+        for x in (got or {"inputs": []})["inputs"]:
+            if Path(x["path"]) in made: x["path"] = str(folder.resolve() / Path(x["path"]).name)
+        if got: files["handoff.json"] = json.dumps(hy.handoff(p, s, got, generator), indent=2, ensure_ascii=False) + "\n"
+        job = hy.video_job(p, s, got, rules, folder.resolve(), "performance/dialogue.srt" if "performance/dialogue.srt" in files else None) if got and "job" in rules else None
+        hy.publish(folder.resolve(), files, job, made)
+    else:
+        job = None
         for name, text in files.items(): (folder / name).parent.mkdir(parents=True, exist_ok=True); (folder / name).write_text(text)
-        save(folder / "validation.json", {"plan": {"errors": [], "warnings": [w for w in r.warnings if f"shots[{s['id']}]" in w or not w.startswith("shots[")]}})
-        outputs = {n: {"state": "exported"} for n in ("shot.json", "timeline.json", "prompt.txt", "passes.md", "validation.json", "cpp/")}
-        later = ("conditioning.mp4", "composite.mov", "review.mp4", "with-graphics.mp4") if s["camera"]["mode"] == "locked" else ("composite.mov",)
-        outputs.update({n: {"state": "planned"} for n in later}); outputs["generated video"] = {"state": "planned"}
-        row["revisions"][rev] = {"hash": mark, "generator": generator, "adapter_version": adapter_version(generator), "fps": p["fps"], "patterns": pins,
-                                 "why": {b["id"]: b["pattern_reason"] for b in beats}, "lessons": advice, "outputs": outputs, "reviews": []}
-        row["current"] = rev
-        print(f"{s['id']}: {folder}")
-    save(path, book)
+    outputs = {n: {"state": "exported"} for n in ("shot.json", "timeline.json", "prompt.txt", "passes.md", "validation.json", "handoff.json") if n in files}
+    if flat: outputs["cpp/"] = {"state": "exported"}
+    if job: outputs["job.json"] = {"state": "exported"}
+    if any(n.startswith("performance/") for n in files): outputs["performance/"] = {"state": "exported"}
+    later = () if not flat else ("conditioning.mp4", "composite.mov", "review.mp4", "with-graphics.mp4") if s["camera"]["mode"] == "locked" else ("composite.mov",)
+    outputs.update({n: {"state": "planned"} for n in later})
+    if not blockout: outputs["generated video"] = {"state": "planned"}
+    row["revisions"][rev] = {"hash": mark, "generator": generator, "adapter_version": adapter_version(generator, styled), "fps": p["fps"], "patterns": pins,
+                             "why": {b["id"]: b["pattern_reason"] for b in beats}, "lessons": advice, "outputs": outputs, "reviews": [], **({"blockout": True} if blockout else {})}
+    book["shots"][s["id"]] = row; current(rev)
+    print(f"{s['id']}: {folder}")
+    if got:
+        print(f"    route {s['hybrid']['route']}: {s['hybrid']['why']}")
+        for x in got["inputs"]: print(f"    {x.get('slot', 'timing only')}: {x['role']} {x['path']}")
+        for x in got["unknown"]: print(f"    not known: {x}")
+        print("    Prepared only. Nothing was sent.")
 
 
 def seek_check(exe, t):
@@ -612,6 +684,7 @@ def locate(folder):
 def render(folder, size, dashboard):
     folder, path, book, row = locate(folder)
     t, code = load(folder / "timeline.json"), folder / "cpp"
+    if not code.is_dir(): sys.exit(f"{folder} has no blockout: the shot has no nodes")
     w, h = size or t["canvas"]
     rate = f"{t['fps'][0]}/{t['fps'][1]}"
     if t["fps"][1] != 1: sys.exit("The dashboard needs a whole number of frames per second")
@@ -846,7 +919,7 @@ def attempt_of(folder, i, execution, output, version):
     g, name = load(SKILL / "adapters" / "generators.json")[row["generator"]], f"{book['film']}/{folder.parent.name}@{int(folder.name[1:])}"
     mark = lambda f: f"{name}/{f} sha256:{hashlib.sha256((folder / f).read_bytes()).hexdigest()[:16]}"
     t = load(folder / "timeline.json")
-    out = {"version": 1, "attempt_id": i, "shot_ref": name, "patterns": row.get("patterns", []), "stage": "generated", "prompt_ref": mark("prompt.txt"), "seconds": t["frames"] * t["fps"][1] / t["fps"][0], "execution": execution,
+    out = {"version": 1, "attempt_id": i, "shot_ref": name, "patterns": row.get("patterns", []), "stage": "generated", **({"prompt_ref": mark("prompt.txt")} if (folder / "prompt.txt").is_file() else {}), "seconds": t["frames"] * t["fps"][1] / t["fps"][0], "execution": execution,
            "generator": {"model": g.get("model", row["generator"]), "adapter": row["generator"], "adapter_version": row.get("adapter_version", "unknown"), **({"version": version} if version else {})}}
     if (folder / "conditioning.mp4").is_file(): out["conditioning_ref"] = mark("conditioning.mp4")
     if output: out["output_ref"] = output
@@ -908,6 +981,47 @@ def replan(path, shot_id, take, write, flag):
     save(Path(path), p); print(f"Plan changed. The old shot revision stays. Next: cine.py export {path} --shot {shot_id}")
 
 
+def styled(o, flag):
+    """The commands of styles/: assets, pictures and starting frames. They prepare files; nothing is sent."""
+    if o.do == "asset":
+        if o.action == "find":
+            rows = al.find(o.what, o.kind)
+            for a in rows: print(f"{a['id']}@{a['revision']} ({a['kind']}{', of ' + a['of'] if 'of' in a else ''}) {a['name']}: {a['about']}")
+            print(f"{len(rows)} in {al.root()}")
+        elif len(o.what) != 1: sys.exit("Give one ID@N or one draft file")
+        elif o.action == "show": print(json.dumps(al.resolve(o.what[0]), indent=2, ensure_ascii=False))
+        elif o.action == "check":
+            d, files, old, notes = al.check(o.what[0])
+            for x in notes: print("note:", x)
+            print(f"{d['id']}: ready to be shown to the owner, {len(files)} pictures" + (f", after @{old['revision']}" if old else ""))
+        else:
+            a, notes = al.approve(o.what[0], o.approved, o.write)
+            for x in notes: print("note:", x)
+            print(f"{a['id']}@{a['revision']}" + (" is in the library. Older revisions stay as they are." if o.write else ": dry run, nothing written. Add --write"))
+        return
+    if o.do == "picture" and not o.request: print("\n".join(f"{k}: fill in {', '.join(hy.fields(k)) or 'nothing'}" for k in hy.tasks())); return
+    if o.do == "picture":
+        if not o.o: sys.exit("Say where: -o FOLDER, which must be new")
+        note = hy.picture(o.request, o.o, o.generator)
+    if o.do == "correct": print(hy.correction(o.kind, dict(x.split("=", 1) for x in o.values if "=" in x), o.keep)); return
+    if o.do in ("composite", "frame"):
+        if o.do == "frame" and not o.look: print("Look at the picture and answer each with \"yes\" or \"not needed: WHY\":\n" + json.dumps(hy.LOOK, indent=2)); return
+        p, r = load(o.plan), Report(); check_plan(p, r, open_library(flag) if any(b.get("patterns") for b in p.get("beats", [])) else None, book_beside(o.plan))
+        s = next((x for x in p.get("shots", []) if x["id"] == o.shot), None)
+        if not s or "hybrid" not in s: sys.exit(f"No shot {o.shot!r} with hybrid in this plan")
+        mine = [e for e in r.errors if not e.startswith("shots[") or e.startswith(f"shots[{o.shot}]")]
+        if mine: sys.exit("\n".join(mine))
+        if o.do == "composite": note = hy.composite(o.plan, p, s, o.kind, o.o, o.generator)
+        else:
+            if not o.file: sys.exit("Give the picture")
+            row = hy.approve_frame(o.plan, p, s, o.kind, o.file, load(o.look), o.approved, o.write)
+            print(f"{s['id']} {o.kind}: {row['file']}" + (" approved" if o.write else ": dry run, nothing written. Add --write")); return
+    print(o.o.resolve())
+    for x in note["inputs"]: print(f"    {x['slot']}: {x['role']} {x['path']}")
+    for x in note["unknown"]: print(f"    not known: {x}")
+    print("    Prepared only. Nothing was sent.")
+
+
 def main():
     top = argparse.ArgumentParser(description=__doc__)
     top.add_argument("--library", metavar="FOLDER", help="default: $CINEMATIC_LIBRARY, then the nearest folder cinematic-library")
@@ -947,7 +1061,14 @@ def main():
     new("index", "take in edits made by hand, then write the index again")
     a = new("eval", "values of a timeline at frames"); a.add_argument("timeline"); a.add_argument("frames", help="such as 0,24,95")
     a = new("export", "plan to one folder per shot revision"); a.add_argument("plan"); a.add_argument("--shot"); a.add_argument("-o", type=Path, help="default: shots/ beside the plan")
-    a.add_argument("--generator", default="generic")
+    a.add_argument("--generator", default="generic"); a.add_argument("--blockout", action="store_true", help="only what is needed to draw the guide, before a prompt and inputs exist")
+    a = new("asset", "the personal library of approved actors, outfits, places and props"); a.add_argument("action", choices=["find", "show", "check", "approve"]); a.add_argument("what", nargs="*", help="words, ID@N or a draft file")
+    a.add_argument("--kind", choices=al.KINDS); a.add_argument("--approved", metavar="WORDS", help="what the owner said"); a.add_argument("--write", action="store_true", help="really do it; without this it is a dry run")
+    a = new("picture", "prepare one picture job from a request file; without a file, the tasks"); a.add_argument("request", nargs="?"); a.add_argument("-o", type=Path, help="a new folder"); a.add_argument("--generator", default="generic")
+    a = new("composite", "prepare the picture a shot starts or ends on"); a.add_argument("plan"); a.add_argument("--shot", required=True); a.add_argument("--as", dest="kind", choices=["start", "end"], default="start"); a.add_argument("-o", type=Path, required=True, help="a new folder"); a.add_argument("--generator", default="generic")
+    a = new("frame", "approve one exact picture as the start or end of a shot"); a.add_argument("plan"); a.add_argument("file", nargs="?"); a.add_argument("--shot"); a.add_argument("--as", dest="kind", choices=["start", "end"], default="start")
+    a.add_argument("--look", help="JSON file with an answer to every point; without it, the points are listed"); a.add_argument("--approved", metavar="WORDS", help="what the owner said"); a.add_argument("--write", action="store_true", help="really do it; without this it is a dry run")
+    a = new("correct", "words for one focused repair"); a.add_argument("kind"); a.add_argument("--keep", required=True, help="everything that must stay"); a.add_argument("values", nargs="*", metavar="FIELD=TEXT")
     a = new("render", "draw the passes of one exported revision"); a.add_argument("folder"); a.add_argument("--size", help="WIDTHxHEIGHT"); a.add_argument("--dashboard", type=Path, default=DASHBOARD)
     o = top.parse_args(); flag = o.library
     if o.do == "check": sys.exit(0 if all([check(f, flag, o.generator) for f in o.files]) else 1)
@@ -1074,12 +1195,14 @@ def main():
         t = load(o.timeline); r = Report(); check_timeline(t, r)
         if r.errors: r.show(o.timeline); sys.exit(1)
         for f in map(int, o.frames.split(",")): print(f, json.dumps({f"{k['target']}.{k['property']}": value_at(k, f) for k in t["tracks"]}))
-    if o.do == "export": export(o.plan, o.shot, o.o, o.generator, flag)
+    if o.do == "export": export(o.plan, o.shot, o.o, o.generator, flag, o.blockout)
+    if o.do in ("asset", "picture", "composite", "frame", "correct"): styled(o, flag)
     if o.do == "render": render(o.folder, tuple(map(int, o.size.split("x"))) if o.size else None, o.dashboard)
 
 
 if __name__ == "__main__":
     try: main()
     except Refused as e: sys.exit(f"Refused: {e}")
+    except ValueError as e: sys.exit(f"cine.py: {e}")
     except sp.CalledProcessError as e: sys.exit(f"cine.py: {Path(str(e.cmd[0])).name} failed, see above")
     except FileNotFoundError as e: sys.exit(f"cine.py: {e}")

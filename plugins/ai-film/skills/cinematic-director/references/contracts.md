@@ -7,6 +7,9 @@ All are JSON with `"version": 1`, checked by `python3 "$S/cine.py" check FILE`. 
 | Study | What was seen in one source, and how | `studies/ID.json` in the library |
 | Pattern | One reusable way to stage a change | `patterns/ID.json` in the library |
 | Plan | One film: registry, scenes, beats, shots | the film's folder, never the skill |
+| Asset draft | One actor, outfit, place or prop to approve | the film's art folder, then the personal library |
+| `frames.json` | Which exact pictures may start or end a shot | beside the plan, written by `cine.py frame` |
+| `handoff.json` | What one shot revision is made from: inputs with checksums and slots, lengths, unknowns | written from the plan; do not edit |
 | Timeline | One shot as nodes and tracks | written from the plan; do not edit |
 | Ability | Something this skill cannot do yet: what is lacking, where it was seen, where it would go | `abilities/ID.json` in the library |
 | Words | The agreed labels in four groups, with similar words | `words.json` in the library |
@@ -45,6 +48,13 @@ One entry for each character and prop, under one id for the whole film. `source`
 - `constraints.fixed` must come out exactly so; `flexible` is the video model's or the animator's freedom.
 - `facing` says which way each two-coloured body faces, as the audience sees it: `[{"who": "elephant", "way": "towards"}, {"who": "elephant", "way": "right", "frame": 76}]`. `up` and `down` are for views from above, `mixed` for a crowd that turns every way. The prompt then explains the colours and names the side that is seen.
 - `continuity.in` and `out` say how things stand on the first and last frame. `side`, `visible`, `pose` and `gaze` are checked against the timeline. Everything, also free entries such as `held_by`, must match the next shot of the same scene, or be listed in `changes` with the visible reason.
+
+## Shots with a style
+`style`, `setting`, the pins `approved` and `wardrobe` in the registry, and `hybrid` in each shot: [hybrid-3d-realism.md](hybrid-3d-realism.md). Without `style` none of it applies. Such a shot may have empty `nodes` and `tracks`; then there is no blockout, and `pose`, `gaze`, `side` and `visible` in `continuity` are compared only from shot to shot.
+
+An event may also have `end_frame` (the first frame after it), `dialogue`, `sound` and `expression`, with or without a style: [performance.md](performance.md).
+
+`handoff.json`: `inputs[]` with `role` (`start`, `end`, `identity`, `wardrobe`, `location`, `prop`, `guide`, `motion`, `previous`, `audio`, `timing`), `path`, `sha256` and `slot` (`timing` has none); `result_mode`; `source_frames`, the length of the extended clip, else 0; `requested_frames`, the new part; `previous`, the approved ending it was made for; `unknown`, what nobody has confirmed about the model.
 
 ## What a source allows
 | Access | Allowed |

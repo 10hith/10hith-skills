@@ -1,6 +1,6 @@
 ---
 name: cinematic-director
-description: Direct animated shots with intent and learn from films - study a YouTube link or video file into honest evidence and reusable staging patterns, turn a story into scenes, emotional beats and a checked shot plan, decide whether motion graphics help and time them, and compile the plan into a C++ blockout, a clean reference for a video model, its prompt and a separate graphics layer. Use this whenever the user shares a film, clip or YouTube link to learn from or analyse, asks how a scene is staged, wants a story broken into beats and shots, wants stronger staging, camera, attention, suspense or emotion in a shot, wants a trace, pulse, callout or other motion graphic in a shot, or wants a reference video and prompt for a video model, even if they do not say "direct". For only a moving blockout from a ready shot list use previz-blockout; for building the finished film use painted-set-film.
+description: Direct animated shots with intent and learn from films - study a YouTube link or video file into honest evidence and reusable staging patterns, turn a story into scenes, emotional beats and a checked shot plan, decide whether motion graphics help and time them, and compile the plan into a C++ blockout, a clean reference for a video model, its prompt and a separate graphics layer. Use this whenever the user shares a film, clip or YouTube link to learn from or analyse, asks how a scene is staged, wants a story broken into beats and shots, wants stronger staging, camera, attention, suspense or emotion in a shot, wants a trace, pulse, callout or other motion graphic in a shot, or wants a reference video and prompt for a video model, or asks for Hybrid 3D Realism (stylised 3D people in a photographic world) and its reusable actors and places, even if they do not say "direct". For only a moving blockout from a ready shot list use previz-blockout; for building the finished film use painted-set-film.
 ---
 
 # Cinematic director
@@ -16,6 +16,7 @@ Run commands from the **project's** main folder, so that its library is found, w
 | "Analyse this clip", "What can we learn from this YouTube video?", "How is this scene staged?" | [prompts/analyse-video.md](prompts/analyse-video.md), and [references/contracts.md](references/contracts.md) when writing the study | What was really seen, beat map, shot evidence, new or extended patterns, and **the question which new things to accept** |
 | "Stage a conversation", "Add rough dialogue", "Time the reaction" | [references/dialogue-previz.md](references/dialogue-previz.md), then the relevant adapter | Listener beats, rough voice timing, picture review and a version-matched audio or SRT handoff |
 | "Direct this story", "Break this fable into shots", "Make this moment more tense" | [prompts/direct-story.md](prompts/direct-story.md), then `cine.py find` | Beats, shots, continuity, assumptions |
+| "Use Hybrid 3D Realism", "Create a recurring actor or place", "Put her on this sofa", "Extend the approved clip" | [references/hybrid-3d-realism.md](references/hybrid-3d-realism.md); with speech or a changing face also [references/performance.md](references/performance.md) | Approved assets, a starting picture, and a checked job for each shot |
 | "Show the fault running along the wire", "Do we need a graphic here?" | [motion/guide.md](motion/guide.md) and one card | Purpose, timing, pass and fallback, or a reason for none |
 | "Make the blockout", "Write the prompt for the video model", "Is this shot right?" | [references/compile-and-review.md](references/compile-and-review.md), then the guide for the target in `adapters/` | Passes, prompt, checks, findings |
 | "What do we have about lighting?", "Name this", "Label this", "Sort the library" | [CATALOG.md](CATALOG.md) | What was found, or the proposed names and labels |
@@ -38,10 +39,11 @@ python3 "$S/cine.py" catalog light forest              # everything with these l
 python3 "$S/cine.py" waiting                           # new things that need the user's yes; decide records the answer
 python3 "$S/cine.py" check FILE.json                   # any file of this skill; a plan also gets its lessons
 python3 "$S/cine.py" export PLAN.json --generator muse # one folder per shot revision
+python3 "$S/cine.py" asset find WORDS                  # approved actors, outfits, places; picture, composite, frame: see the style
 python3 "$S/cine.py" render shots/ID/r001 --size 960x540
 python3 "$S/cine.py" review shots/ID/r001 REVIEW.json  # findings on the blockout
 python3 "$S/cine.py" attempt shots/ID/r001 --id NAME   # a try with a video model; then review FILE.json judges it
-python3 "$S/test_cine.py"                              # after changing this skill
+python3 "$S/test_cine.py"                              # after changing this skill; also test_hybrid.py
 ```
 
 ## Which skill does what

@@ -1,0 +1,19 @@
+Create an intimate cinematic close-up of the supplied character at the precise moment they experience:
+
+{{emotional_event}}
+
+Preserve the character's exact facial identity, animated material treatment and established lighting.
+
+Maintain the existing environment as a photographic background with physically believable depth of field.
+
+~ Preserve the established gaze direction and screen orientation.
+
+Allow the audience to observe subtle changes in the eyes, eyelids, eyebrows, lips, cheeks, jaw and breathing.
+
+Keep camera movement minimal and motivated.
+
+Maintain the expression for:
+
+{{reaction_hold_duration}}
+
+The emotional performance is the primary focus of the shot.

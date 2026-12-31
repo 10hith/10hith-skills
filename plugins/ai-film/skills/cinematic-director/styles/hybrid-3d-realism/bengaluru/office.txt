@@ -1,0 +1,29 @@
+Create a photorealistic cinematic photograph of a contemporary working office in Bengaluru, Karnataka, India.
+
+{{office_type_and_company_context}}
+
+A believable working environment with practical desks, office chairs, laptops, external monitors, keyboards, water bottles, charging cables, ID-card lanyards, notebooks and everyday workplace objects.
+
+Realistic meeting rooms, glass partitions, acoustic ceiling panels, air-conditioning vents and practical office lighting.
+
+Subtle signs of daily usage and authentic employee routines.
+
+Natural variation in desk arrangements and small personal belongings.
+
+{{specific_environment_details}}
+
+{{camera_position}}
+
+{{time_of_day}}
+
+{{lighting}}
+
+Maintain believable architectural proportions, realistic glass reflections, fabric materials, screen reflections and physical object scale.
+
+The location should resemble a genuine working Bengaluru office photographed for a live-action cinematic production.
+
+Preserve usable space for the required characters and their intended actions.
+
+No artificial showroom appearance.
+
+Complete photographic realism.

@@ -1,0 +1,31 @@
+Create a high-resolution facial identity reference sheet for the supplied stylised CGI character.
+
+Use the supplied image as the authoritative identity reference.
+
+Preserve the exact face, facial proportions, head geometry, eyes, eyebrows, nose, lips, jawline, ears, hairstyle, facial hair, skin tone and animated material treatment.
+
+Generate close-up portraits of the same character from the following angles:
+
+{{views}}
+
+Use a relaxed neutral facial expression.
+
+Keep the mouth naturally closed, eyes comfortably open and eyebrows in their resting position.
+
+Maintain consistent facial identity across all angles.
+
+~ Use realistic portrait lens characteristics with minimal perspective distortion.
+
+Use balanced neutral studio lighting that clearly describes the facial geometry and character materials.
+
+Preserve the intentional cinematic CGI appearance.
+
+Do not introduce photorealistic human skin.
+
+~ Do not exaggerate the existing proportions.
+
+Do not redesign the character.
+
+Do not change the hairstyle or apparent age.
+
+~ The output should function as an authoritative facial identity reference for future cinematic image and video generation.

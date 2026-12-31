@@ -1,0 +1,47 @@
+Extend the supplied video naturally for an additional {{duration}} seconds.
+
+{{inputs}}
+
+Continue directly from its final frame. {{result}}
+
+{{state}}
+
+~ Maintain the current posture, head and eye direction, hand and foot positions, movement direction and speed, clothing, objects, camera, light and background geometry.
+
+Continue existing movement with believable momentum. Do not restart or repeat an action that has been completed. Do not reset anyone to a neutral pose. No jump in position, expression, camera angle or lighting.
+
+~ Reveal any previously unseen environment naturally as the camera or characters move.
+
+~ The extension should appear to be part of the same uninterrupted recording.
+
+ACTION
+
+{{action}}
+
+{{performance}}
+
+{{add}}
+
+CAMERA
+
+{{camera}}
+
+~ PHYSICAL BEHAVIOUR
+
+~ Maintain believable human movement, natural acceleration and deceleration, realistic weight transfer, balance, inertia, gravity and physical contact.
+
+~ Preserve anatomically coherent movement of the hands, arms, legs, shoulders, head and torso.
+
+Keep the movement physically believable and natural.
+
+Preserve each character's distinctive stylised CGI appearance and the fully photographic environment throughout. Maintain character identity, clothing, lighting, props and spatial continuity.
+
+~ Preserve the physical location and appearance of established objects unless the action explicitly moves them.
+
+~ Avoid character redesign, facial identity drift, unintended costume changes, environmental transformation and unnecessary camera cuts.
+
+{{keep}}
+
+{{end}}
+
+{{clean}}

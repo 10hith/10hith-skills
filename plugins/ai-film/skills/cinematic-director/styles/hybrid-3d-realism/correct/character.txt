@@ -1,0 +1,9 @@
+Restore the supplied character's established stylised cinematic CGI appearance.
+
+Preserve the original designed facial proportions, expressive eyes, sculpted hair, stylised skin materials and distinctive silhouette.
+
+Remove unintended photographic human facial detail while retaining believable lighting, anatomy, posture and emotional performance.
+
+Preserve the complete photographic realism of the surrounding environment and physical objects.
+
+{{preserve}}

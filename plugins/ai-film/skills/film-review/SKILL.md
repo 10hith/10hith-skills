@@ -39,6 +39,15 @@ Gather these first. Whatever is missing, say so in the report.
 | Story and safety | The beat reads wrongly; anything the film's rules forbid (see `CLAUDE.md`, `FILM_PLAN.md`) |
 | Subtitles | Wrong words, late or early, too long to read |
 
+## Hybrid 3D Realism
+
+Open the actual take in [the dashboard review workflow](../cinematic-director/references/clip-review.md). Use a guide only if it belongs to this revision. Give two independent verdicts for each shot, each with evidence and severity.
+
+- **Appearance** covers the actor's identity, face proportions, consistent stylisation, photographic rooms, cloth, reflections, occlusion, contact shadows and any leaked proxy colours or shapes.
+- **Instruction compliance** covers actor and speaker, exact words, pauses, mouth movement, eye line, hand and prop contact, gesture force, camera stop, action order and emotional timing. A smooth join can still introduce a wrong gesture.
+
+At a join report the source file, frame on each side, pose, head angle, expression phase, prop contents, momentum and audio. Check the prefix of a returned full clip for changes. Distinguish a missing view from a missing prop. Mark unobserved details unknown. For blocking issues give the director one specific correction and a list of what must stay. Leave approval to the owner.
+
 ## Rules
 
 - **Seen, interpreted, guessed.** Label each finding. A guess says what would settle it. Never state a cause you did not see.

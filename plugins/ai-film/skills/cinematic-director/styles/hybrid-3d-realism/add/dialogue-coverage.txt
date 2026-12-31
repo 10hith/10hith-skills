@@ -1,0 +1,15 @@
+Create a cinematic dialogue shot using the supplied character and environment references.
+
+Preserve the established positions of both characters and the direction of their mutual eyelines.
+
+Maintain the established axis of action, screen direction and relative character heights.
+
+Frame the speaking character with appropriate looking room and realistic cinematic perspective.
+
+The listening character should retain natural attention, breathing and subtle reactions.
+
+Preserve the location's existing lighting, background geometry, props and materials.
+
+~ Use natural depth of field while keeping important facial expressions readable.
+
+~ Maintain visual continuity with the preceding and subsequent shots.

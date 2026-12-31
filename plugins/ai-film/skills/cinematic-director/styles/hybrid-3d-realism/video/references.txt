@@ -1,0 +1,41 @@
+Create a {{duration}} second cinematic video shot of the supplied characters in the supplied location.
+
+{{inputs}}
+
+{{style}}
+
+{{opening}}
+
+{{state}}
+
+ACTION
+
+{{action}}
+
+{{performance}}
+
+{{add}}
+
+CAMERA
+
+{{camera}}
+
+~ PHYSICAL BEHAVIOUR
+
+~ Maintain believable human movement, natural acceleration and deceleration, realistic weight transfer, balance, inertia, gravity and physical contact.
+
+~ Preserve anatomically coherent movement of the hands, arms, legs, shoulders, head and torso.
+
+Keep the movement physically believable and natural.
+
+Preserve each character's distinctive stylised CGI appearance and the fully photographic environment throughout. Maintain character identity, clothing, lighting, props and spatial continuity.
+
+~ Preserve the physical location and appearance of established objects unless the action explicitly moves them.
+
+~ Avoid character redesign, facial identity drift, unintended costume changes, environmental transformation and unnecessary camera cuts.
+
+{{keep}}
+
+{{end}}
+
+{{clean}}

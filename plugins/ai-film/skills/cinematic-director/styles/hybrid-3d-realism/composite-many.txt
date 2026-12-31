@@ -1,0 +1,7 @@
+Maintain the correct relative heights, body proportions, distances, eye levels and perspective of all characters.
+
+Do not blend facial features between characters. Do not exchange clothing, hairstyles, accessories or physical characteristics.
+
+~ Establish accurate mutual eyelines wherever the characters are looking at one another.
+
+~ Maintain realistic proximity, hand placement, body contact, personal space and occlusion.

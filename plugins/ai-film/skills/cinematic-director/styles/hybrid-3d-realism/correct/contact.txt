@@ -1,0 +1,15 @@
+Correct the physical interaction between {{character}} and {{object_or_character}}.
+
+The required interaction is:
+
+{{correct_interaction}}
+
+Preserve the existing character identities, facial expressions, environment, lighting, camera composition and all unrelated movement.
+
+Correct the hand position, contact point, grip, timing, pressure, weight transfer and physical response.
+
+Ensure contact is established before the corresponding physical reaction occurs.
+
+Maintain realistic anatomy, collision behaviour and object permanence.
+
+{{preserve}}

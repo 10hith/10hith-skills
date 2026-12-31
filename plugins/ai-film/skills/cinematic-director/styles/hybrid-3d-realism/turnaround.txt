@@ -1,0 +1,66 @@
+Create a professional cinematic CGI character turnaround reference sheet using the supplied character image as the authoritative identity reference.
+
+Preserve the exact character design.
+
+Maintain identical:
+
+- Facial geometry.
+- Head shape.
+- Eye shape and size.
+- Eye spacing.
+- Eyebrow shape and thickness.
+- Nose shape.
+- Lip shape.
+- Jawline.
+- Cheek structure.
+- Ear shape.
+- Hairline.
+- Hairstyle.
+- Hair volume.
+- Facial hair.
+- Skin tone.
+- Skin material.
+- Age.
+- Body proportions.
+- Height and build.
+- Clothing.
+- Accessories.
+- Character stylisation.
+
+VISUAL STYLE
+
+Hybrid 3D Realism.
+
+~ Premium cinematic stylised CGI human character with grounded anatomy, expressive facial features, sculpted hair and realistic clothing.
+
+Generate consistent full-body views of the same character.
+
+Required views:
+
+{{views}}
+
+Every view must represent the same character rotated around a vertical axis.
+
+Maintain identical body proportions, facial features, clothing, accessories and physical scale across all views.
+
+~ Use a relaxed neutral standing pose with arms slightly separated from the torso and hands clearly visible.
+
+~ Maintain consistent foot placement and body alignment.
+
+Use neutral seamless studio surroundings, balanced soft lighting and consistent camera distance.
+
+~ Use minimal perspective distortion.
+
+Arrange the views in a clean professional character reference layout with sufficient space between them.
+
+No overlapping characters.
+
+No variations in character design.
+
+No reinterpretation of facial features.
+
+No additional costume designs.
+
+No dramatic expressions.
+
+No text, labels or watermarks.

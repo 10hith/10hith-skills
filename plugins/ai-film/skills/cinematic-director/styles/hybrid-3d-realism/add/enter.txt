@@ -1,0 +1,45 @@
+Preserve the current character, environment, camera position, lighting and ongoing action.
+
+Introduce the supplied character:
+
+{{new_character_reference_and_description}}
+
+The character enters naturally from:
+
+{{entry_location}}
+
+They move towards:
+
+{{destination}}
+
+Their initial emotional state is:
+
+{{initial_emotional_state}}
+
+Their attention is directed towards:
+
+{{gaze_target}}
+
+They perform the following actions:
+
+{{actions}}
+
+The existing character responds by:
+
+{{existing_character_response}}
+
+Maintain the new character's exact supplied identity, facial structure, age, hairstyle, body proportions, wardrobe and animated material treatment.
+
+~ Both characters must share the established Hybrid 3D Realism visual treatment.
+
+~ Preserve realistic differences in height, body proportions, age, posture and movement.
+
+Ensure convincing spatial relationships, mutual eyelines, natural personal distance, weight transfer and physical contact.
+
+~ The entering character must appear to occupy the existing physical environment.
+
+Do not replace, redesign or transform the existing character.
+
+~ Do not alter the environment to accommodate the new character.
+
+~ Maintain complete photographic realism for all non-human physical elements.

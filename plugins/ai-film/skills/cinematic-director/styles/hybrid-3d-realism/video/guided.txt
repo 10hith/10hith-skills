@@ -1,0 +1,49 @@
+Create a {{duration}} second video that follows the supplied block-animation guide.
+
+{{inputs}}
+
+The guide is the authority for movement, timing, blocking, spatial relationships and camera. The pictures are the authority for final appearance.
+
+~ Preserve starting positions, paths, relative distances, orientations, action and interaction timing, entries, exits, framing, camera path and final positions.
+
+Replace the simple shapes with the approved characters, photographic places and real objects. Do not reproduce primitive geometry, temporary colours or placeholder materials.
+
+{{key}}
+
+{{style}}
+
+{{opening}}
+
+{{state}}
+
+ACTION
+
+{{action}}
+
+{{performance}}
+
+{{add}}
+
+CAMERA
+
+{{camera}}
+
+~ PHYSICAL BEHAVIOUR
+
+~ Maintain believable human movement, natural acceleration and deceleration, realistic weight transfer, balance, inertia, gravity and physical contact.
+
+~ Preserve anatomically coherent movement of the hands, arms, legs, shoulders, head and torso.
+
+Keep the movement physically believable and natural.
+
+Preserve each character's distinctive stylised CGI appearance and the fully photographic environment throughout. Maintain character identity, clothing, lighting, props and spatial continuity.
+
+~ Preserve the physical location and appearance of established objects unless the action explicitly moves them.
+
+~ Avoid character redesign, facial identity drift, unintended costume changes, environmental transformation and unnecessary camera cuts.
+
+{{keep}}
+
+{{end}}
+
+{{clean}}

@@ -1,0 +1,43 @@
+Create a {{duration}} second video that reproduces the movement of the supplied performance.
+
+{{inputs}}
+
+Take only body movement and its rhythm from the motion reference. Never its person, clothing, place or camera. The pictures are the authority for final appearance.
+
+{{style}}
+
+{{opening}}
+
+{{state}}
+
+ACTION
+
+{{action}}
+
+{{performance}}
+
+{{add}}
+
+CAMERA
+
+{{camera}}
+
+~ PHYSICAL BEHAVIOUR
+
+~ Maintain believable human movement, natural acceleration and deceleration, realistic weight transfer, balance, inertia, gravity and physical contact.
+
+~ Preserve anatomically coherent movement of the hands, arms, legs, shoulders, head and torso.
+
+Keep the movement physically believable and natural.
+
+Preserve each character's distinctive stylised CGI appearance and the fully photographic environment throughout. Maintain character identity, clothing, lighting, props and spatial continuity.
+
+~ Preserve the physical location and appearance of established objects unless the action explicitly moves them.
+
+~ Avoid character redesign, facial identity drift, unintended costume changes, environmental transformation and unnecessary camera cuts.
+
+{{keep}}
+
+{{end}}
+
+{{clean}}

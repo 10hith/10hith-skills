@@ -33,6 +33,9 @@ A film that already has a plan (`direction/plan.json`, `FILM_PLAN.md`, `pack/sto
 One block per shot: id, planned frames and seconds, "camera sees", what changes in the shot, who is in it, the line or subtitle, the picture source (sheet, blockout frame, generated frame, or "none yet"). Copy from the plan; mark what is invented. Do not draw anything unless asked; point to existing sheets and frames. Update by adding a dated note, not by silently rewriting.
 
 ### 2. Timeline (cut list)
+
+For [reviewed Hybrid 3D shots](../cinematic-director/references/clip-review.md), run `python3 -B "$director/scripts/continuity.py" cut direction/shots/manifest.json` from the film. This prints candidate ranges with inclusive out frames. Keep the original approved source, then use only the added frames of a returned full extension. An addition alone starts at frame zero. Check the actual join for repeats, gaps and audio overlap. Compare both totals, preserve the supplied fps ratio, and take the user's selection before writing a timeline. A changed decision or hash requires rechecking the cut.
+
 `timeline.json` lists clips in order. Each entry says: the file, the in-frame and out-frame used from it, its frame count, the start frame in the film, the version, and why. Cuts are whole frames at the film's fps.
 
 - Frames, not seconds, are the truth. Seconds are written beside them for people.

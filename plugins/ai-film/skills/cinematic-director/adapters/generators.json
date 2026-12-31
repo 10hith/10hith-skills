@@ -1,4 +1,8 @@
 {
   "generic": {"style": "prose", "max_chars": null, "guide": "adapters/generic-video.md"},
-  "muse": {"style": "sections", "max_chars": 3500, "guide": "adapters/muse.md"}
+  "muse": {"style": "sections", "max_chars": 3500, "guide": "adapters/muse.md", "min_guide_frames": 96, "known_seconds": 10, "negative": "no",
+           "inputs": {"start": "yes", "identity": "yes", "wardrobe": "yes", "location": "yes", "prop": "yes", "reference": "yes", "guide": "yes", "audio": "no",
+                      "end": "unknown", "previous": "unknown", "motion": "unknown"},
+           "known_together": {"Image": 4, "Video": 1},
+           "job": {"video": "Muse Video 2", "picture": "Muse"}}
 }

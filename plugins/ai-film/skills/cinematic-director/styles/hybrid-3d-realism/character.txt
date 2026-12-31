@@ -1,0 +1,86 @@
+Create an original premium cinematic stylised 3D animated {{cultural_background}} human character intended for a recurring cinematic micro-drama series.
+
+VISUAL STYLE
+
+Hybrid 3D Realism.
+
+The character is a deliberately stylised, high-end CGI human character designed to be composited into fully photorealistic live-action environments.
+
+~ The character must be immediately recognisable as an animated character while retaining grounded human anatomy and believable physical proportions.
+
+CHARACTER DESCRIPTION
+
+Name: {{character_name}}
+Age: {{age}}
+Gender: {{gender}}
+Cultural background: {{cultural_background}}
+Place: {{place}}
+Occupation: {{occupation}}
+Personality: {{personality}}
+Physical build: {{physical_build}}
+Height: {{height}}
+Skin tone: {{skin_tone}}
+Facial structure: {{facial_structure}}
+Hair: {{hair_description}}
+Facial hair: {{facial_hair}}
+Distinctive features: {{distinctive_features}}
+Wardrobe: {{wardrobe}}
+Accessories: {{accessories}}
+
+FACIAL DESIGN
+
+Create a memorable and distinctive facial silhouette with carefully designed facial proportions.
+
+Slightly enlarged expressive eyes with detailed irises, natural catchlights and believable eyelid anatomy.
+
+~ Strong, expressive eyebrows capable of communicating subtle emotional changes.
+
+~ Intentional cheek structure, defined jawline, distinctive nose design and naturally shaped lips.
+
+Controlled exaggeration of facial features.
+
+Preserve recognisable {{cultural_background}} facial characteristics without stereotypical exaggeration.
+
+~ The face should communicate personality even when displaying a neutral expression.
+
+SKIN AND MATERIALS
+
+Sophisticated stylised skin shading with soft subsurface light scattering, carefully controlled surface detail, natural tonal variation and believable light response.
+
+Retain smooth, designed cinematic CGI skin materials.
+
+Avoid photographic human skin detail, excessive pores, waxy plastic surfaces and artificial doll-like materials.
+
+HAIR
+
+Sculpted, artistically directed hair with recognisable shapes, natural volume, controlled strand detail and a distinctive silhouette.
+
+~ Maintain believable hair density, hairline, direction and physical response.
+
+BODY
+
+Believable human skeletal proportions, natural shoulder width, anatomically convincing hands and feet, realistic body weight and natural posture.
+
+Facial stylisation should be more pronounced than body stylisation.
+
+CLOTHING
+
+~ High-quality realistic fabric materials with natural folds, stitching, texture, thickness and believable physical weight.
+
+~ The clothing should look authentic to the character's age, profession, background and everyday circumstances.
+
+PRESENTATION
+
+Present the character standing in a relaxed, natural, neutral pose.
+
+Use a plain neutral studio background.
+
+Soft, balanced studio lighting with a clear representation of facial structure, skin materials and clothing.
+
+~ Natural perspective with minimal lens distortion.
+
+Show the complete character from head to toe.
+
+~ The character must be suitable for consistent reuse across multiple cinematic scenes, expressions, poses, environments and camera angles.
+
+No text, no watermark, no decorative graphics, no additional characters and no environmental distractions.

@@ -27,3 +27,11 @@ Python 3 and ffmpeg for everything. The rest is only for some jobs:
 What `cinematic-director` learns is kept in a folder `cinematic-library` in your project, not in the plugin, so updates never touch it. To share one library between projects, set `CINEMATIC_LIBRARY` to its folder. The skill can make an empty one with `cine.py init`.
 
 Example request: "Use cinematic-director to break this story into shots and write the video prompts."
+
+## Hybrid 3D Realism
+
+Ask cinematic-director to “Create this scene using Hybrid 3D Realism.” The style keeps stylised human actors in a photographic world. Place and language come from the story. Bengaluru with Kannada is an optional preset.
+
+Keep approved, versioned art in a personal library (`AI_FILM_ASSETS`). Keep the take, exact input versions, acting data, reviews and approvals with the film. ExpressionKit's `ekit` validates authored controls locally. Set `EKIT` to its executable when needed. Use the [clip review workflow](skills/cinematic-director/references/clip-review.md) with a Previz Dashboard that supports `previz generated`. The plugin does not ship the dashboard, media or a library of people.
+
+An ending approval allows local preparation of a continuation. Every paid job needs its own explicit go-ahead. A blocking defect produces a correction draft only.

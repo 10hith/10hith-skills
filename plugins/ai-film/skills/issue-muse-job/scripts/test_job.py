@@ -114,6 +114,43 @@ class Jobs(unittest.TestCase):
         self.job['previz'] = 'no-such-film'
         self.go(fails='story checks failed')
 
+    def extension(self, result):
+        ff('-f', 'lavfi', '-i', 'color=gray:s=64x36:r=24:d=2', '-f', 'lavfi', '-i', 'sine=d=2', '-shortest', self.d/'old.mp4')
+        (self.d/'p.txt').write_text('Extend @Video1.')
+        del self.job['srt']
+        self.job.update(references=[dict(slot='@Video1', file='old.mp4', role='the shot before', use='previous')],
+                        extends=dict(slot='@Video1', frames=48, result=result))
+
+    def test_extension_returns_everything(self):
+        self.extension('full')
+        self.assertIn('48 old and 24 new frames, 72 in all', self.go('check'))
+        self.go('write')
+        (self.d/'out.mp4').write_bytes((self.d/'loud.mp4').read_bytes())
+        self.go('result', 'frame count')
+        ff('-f', 'lavfi', '-i', 'color=gray:s=64x36:r=24:d=3', '-f', 'lavfi', '-i', 'sine=d=3', '-shortest', self.d/'out.mp4')
+        self.go('result')
+
+    def test_extension_returns_the_new_part(self):
+        self.extension('addition')
+        self.go('write')
+        (self.d/'out.mp4').write_bytes((self.d/'loud.mp4').read_bytes())
+        self.go('result')
+
+    def test_extension_is_said_once(self):
+        self.extension('full')
+        self.job['extends']['frames'] = 47
+        self.go(fails='another length')
+        del self.job['extends']
+        self.go(fails='same slot')
+        del self.job['references'][0]['use']
+        self.go(fails='frame count')
+
+    def test_motion_reference_keeps_its_own_length(self):
+        self.extension('full')
+        del self.job['extends']
+        self.job['references'][0]['use'] = 'motion'
+        self.go()
+
     def test_picture_may_be_made_again(self):
         (self.d/'q.txt').write_text('@Image1 the same person.')
         self.job = dict(title='T', model='M', kind='Image', size=[64, 36], prompt='q.txt', output='o.png',

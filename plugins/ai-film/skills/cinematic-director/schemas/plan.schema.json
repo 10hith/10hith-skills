@@ -10,6 +10,9 @@
     "fps": {"$ref": "timeline.schema.json#/properties/fps"},
     "canvas": {"$ref": "timeline.schema.json#/properties/canvas"},
     "look": {"type": "string", "minLength": 1},
+    "style": {"title": "A visual style from styles/. Without it, nothing about the style is added", "enum": ["hybrid-3d-realism"]},
+    "setting": {"title": "Where the story happens and what is spoken there", "type": "object", "required": ["place"], "additionalProperties": false,
+      "properties": {"place": {"$ref": "#/$defs/text"}, "language": {"$ref": "#/$defs/text"}}},
     "assumptions": {"type": "array", "items": {"type": "string"}},
     "registry": {"type": "object", "additionalProperties": {"$ref": "#/$defs/asset"}},
     "map": {
@@ -28,6 +31,32 @@
   },
   "$defs": {
     "text": {"type": "string", "minLength": 1},
+    "pin": {"title": "One exact approved asset of the personal library", "type": "string", "pattern": "^[a-z][a-z0-9-]*@[1-9][0-9]*$"},
+    "frame": {"title": "How one still picture is staged", "type": "object", "required": ["cast"], "additionalProperties": false,
+      "properties": {
+        "cast": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["position", "posture", "expression", "gaze"],
+          "properties": {"position": {"$ref": "#/$defs/text"}, "posture": {"$ref": "#/$defs/text"}, "expression": {"$ref": "#/$defs/text"}, "gaze": {"$ref": "#/$defs/text"}, "hands": {"$ref": "#/$defs/text"}}}},
+        "between": {"$ref": "#/$defs/text"}, "props": {"$ref": "#/$defs/text"}}},
+    "hybrid": {
+      "title": "How the shot is made in the style. Files are relative to the plan",
+      "type": "object", "required": ["route", "why"], "additionalProperties": false,
+      "properties": {
+        "route": {"enum": ["image", "start-end", "extend", "still", "references", "guided", "motion", "combined"]},
+        "why": {"$ref": "#/$defs/text"},
+        "start": {"$ref": "#/$defs/text"}, "end": {"$ref": "#/$defs/text"}, "guide": {"$ref": "#/$defs/text"}, "motion": {"$ref": "#/$defs/text"}, "audio": {"$ref": "#/$defs/text"}, "timing": {"$ref": "#/$defs/text"},
+        "previous": {"title": "The shot whose approved ending this one starts from", "$ref": "timeline.schema.json#/$defs/id"},
+        "result": {"title": "What the model returns when it extends a clip", "enum": ["full", "addition"]},
+        "place": {"type": "string"}, "place_view": {"type": "string"},
+        "introduce": {"title": "Registry ids that the start does not show yet", "type": "array", "items": {"type": "string"}},
+        "wardrobe": {"title": "Another outfit in this shot only", "type": "object", "additionalProperties": {"$ref": "#/$defs/pin"}},
+        "opening": {"$ref": "#/$defs/frame"}, "closing": {"$ref": "#/$defs/frame"},
+        "end_state": {"$ref": "#/$defs/text"},
+        "sound": {"enum": ["silent", "native"]},
+        "detail": {"enum": ["short", "full"]},
+        "add": {"title": "Directions from styles/STYLE/add", "type": "array", "items": {"type": "object", "required": ["use"], "additionalProperties": false,
+          "properties": {"use": {"type": "string", "pattern": "^[a-z-]+$"}, "values": {"type": "object", "additionalProperties": {"type": "string"}}}}}
+      }
+    },
     "asset": {
       "type": "object",
       "required": ["kind", "description"],
@@ -36,6 +65,8 @@
         "kind": {"enum": ["character", "prop", "set"]},
         "description": {"$ref": "#/$defs/text"},
         "source": {"type": "string"},
+        "approved": {"$ref": "#/$defs/pin"},
+        "wardrobe": {"$ref": "#/$defs/pin"},
         "colour": {"$ref": "timeline.schema.json#/$defs/colour"},
         "colour_name": {"type": "string"},
         "front_back": {"title": "The two blockout colours of a body, by name: the front with the head, and the back",
@@ -88,7 +119,11 @@
             "frame": {"type": "integer", "minimum": 0},
             "who": {"type": "string"},
             "does": {"$ref": "#/$defs/text"},
-            "layer": {"enum": ["performance", "graphic"]}
+            "layer": {"enum": ["performance", "graphic"]},
+            "end_frame": {"title": "First frame after the event", "type": "integer", "minimum": 1},
+            "expression": {"title": "ExpressionKit channels. See references/performance.md", "type": "object"},
+            "dialogue": {"$ref": "#/$defs/text"},
+            "sound": {"$ref": "#/$defs/text"}
           }}},
         "graphics": {"type": "object", "required": ["purpose", "items"], "additionalProperties": false,
           "properties": {
@@ -123,7 +158,8 @@
             "type": "object", "required": ["who", "way"], "additionalProperties": false,
             "properties": {"who": {"type": "string"}, "way": {"enum": ["left", "right", "towards", "away", "up", "down", "mixed"]},
               "frame": {"type": "integer", "minimum": 0}}}},
-        "nodes": {"$ref": "timeline.schema.json#/properties/nodes"},
+        "hybrid": {"$ref": "#/$defs/hybrid"},
+        "nodes": {"title": "May be empty for a hybrid shot without a blockout", "type": "array", "items": {"$ref": "timeline.schema.json#/$defs/node"}},
         "tracks": {"$ref": "timeline.schema.json#/properties/tracks"}
       }
     }

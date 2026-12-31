@@ -31,6 +31,25 @@ def run(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
+def total(job):
+    """Frames of the finished file. A model that returns the whole video also returns its source."""
+    more = job.get('extends')
+    return job['frames'] + (more['frames'] if more and more['result'] == 'full' else 0)
+
+
+def loose(path, use, more, job):
+    """A clip that does not run beside the new picture: the one to be extended, or a performance to copy."""
+    require(path.suffix.lower() in FORMATS['Video'], f'Wrong extension for Video: {path}')
+    streams = json.loads(run('ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path))['streams']
+    v = [s for s in streams if s['codec_type'] == 'video' and not s['disposition']['attached_pic']]
+    require(len(v) == 1, f'Wrong visual tracks: {path}')
+    if use == 'previous':
+        require(int(v[0]['nb_frames']) == more['frames'] and Fraction(v[0]['avg_frame_rate']) == Fraction(str(job['fps'])),
+                f'The clip to extend has another length or fps than the job says: {path}')
+        require([v[0]['width'], v[0]['height']] == job['size'], f'Wrong size: {path}')
+    run('ffmpeg', '-nostdin', '-v', 'error', '-xerror', '-i', path, '-f', 'null', '-')
+
+
 def probe(path, kind, job, result=False):
     require(path.suffix.lower() in FORMATS[kind], f'Wrong extension for {kind}: {path}')
     streams = json.loads(run('ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path))['streams']
@@ -41,10 +60,11 @@ def probe(path, kind, job, result=False):
         require(not audio and videos[0].get('nb_frames','1') == '1', f'Expected still: {path}')
     else:
         fps = Fraction(str(job['fps']))
-        seconds = job['frames'] / fps
+        frames = total(job) if result else job['frames']
+        seconds = frames / fps
         if kind == 'Video':
             v = videos[0]
-            require(Fraction(v['avg_frame_rate']) == fps and int(v['nb_frames']) == job['frames'],
+            require(Fraction(v['avg_frame_rate']) == fps and int(v['nb_frames']) == frames,
                     f'Wrong frame count or fps: {path}')
             require(abs(float(v['duration']) - float(seconds)) < .001, f'Wrong duration: {path}')
         wants_audio = kind == 'Audio' or (result and job['sound'] == 'native')
@@ -133,13 +153,21 @@ def prepare(manifest, result=False):
              'Use the entire prompt verbatim from '+str(script),
              'Required generator attachments, in order:']
     counts = dict.fromkeys(FORMATS,0)
+    more = j.get('extends')
+    before = [r['slot'] for r in j['references'] if r.get('use') == 'previous']
+    require(before == ([more['slot']] if more else []), 'extends and the reference with use "previous" must name the same slot')
+    require(not more or (kind == 'Video' and more['result'] in ('full', 'addition') and type(more['frames']) is int and more['frames'] > 0),
+            'extends needs slot, frames and result: full or addition')
     for ref in j['references']:
         slot = ref['slot']
         k = re.fullmatch(r'@(Image|Audio|Video)\d+',slot)[1]
         counts[k] += 1
         require(slot == f'@{k}{counts[k]}' and ref['role'].strip(), f'Order or role error: {slot}')
         path = source(ref['file'])
-        probe(path,k,j)
+        if k == 'Video' and ref.get('use') in ('previous', 'motion'):
+            loose(path, ref['use'], more, j)
+        else:
+            probe(path,k,j)
         lines.append(f"{slot} {path} — {ref['role']}")
     if not slots:
         lines.append('None. Use text only.')
@@ -155,6 +183,12 @@ def prepare(manifest, result=False):
             lines.append(f'Read only for timing, no burned captions: {srt}')
         sound = ('Generate native audio once. Do not mix in a reference recording or clone voices.'
                  if j['sound']=='native' else 'Deliver silent video with no audio stream.')
+        if more:
+            whole = total(j)
+            lines.append(f"Extend {more['slot']} ({more['frames']} frames) with a true video extension, not from a still picture. "
+                         + (f"Return the whole video: {more['frames']} old and {j['frames']} new frames, {whole} in all."
+                            if more['result']=='full' else 'Return only the new part.')
+                         + ' If the model returns the other kind, save what it made and say so. The length of the new part:')
         lines += [f"{seconds:g} seconds, {j['frames']} frames at {j['fps']} fps. {sound}",
                   'If only whole seconds are supported, hold the final pose to the next second and trim only the extra tail.']
     else:
@@ -164,7 +198,7 @@ def prepare(manifest, result=False):
               'Before spending, check the model accepts all required files together and can deliver the requested media. Reading a file is not attaching it. If any slot cannot be bound, stop and report which one. Never drop a reference silently.',
               'Use included allowance only. No upgrades or extra charges. ' + (
                   'One generation, no retries, even if something differs. Save it and list the differences.'
-                  if kind=='Video' else
+                  if kind=='Video' or 'handoff_sha256' in j else
                   'Compare the picture with its prompt. If something that matters differs, make it again, up to three tries in all. '
                   'Keep the best under the name below and the others beside it with _try1, _try2 added.'),
               'Save on this Mac without overwriting any file: '+str(output),
@@ -181,8 +215,18 @@ def main():
     p.add_argument('manifest',type=Path)
     p.add_argument('action',choices=['check','write','verify','claim','result'],default='check',nargs='?')
     args = p.parse_args()
+    # A local approval remains necessary until the job is claimed. Keep the
+    # receipt usable for a result that returns after the shot was superseded.
+    job = json.loads(args.manifest.read_text())
+    if args.action != 'result' and 'handoff_sha256' in job:
+        import importlib.util
+        script = Path(__file__).resolve().parents[2] / 'cinematic-director/scripts/continuity.py'
+        spec = importlib.util.spec_from_file_location('film_continuity', script)
+        director = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(director)
+        director.verify_handoff(args.manifest.parent, job)
     message = prepare(args.manifest,args.action=='result')
-    film = json.loads(args.manifest.read_text()).get('previz')
+    film = job.get('previz')
     if film and args.action in ('check','write'):
         story = subprocess.run([PREVIZ,'story',film],capture_output=True,text=True)
         require(story.returncode==0,f'Previz story checks failed for {film}\n{story.stdout}{story.stderr}')

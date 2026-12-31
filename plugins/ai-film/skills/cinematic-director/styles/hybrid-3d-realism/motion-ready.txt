@@ -1,0 +1,19 @@
+This image is the opening frame of a cinematic video sequence.
+
+The intended subsequent action is:
+
+{{action}}
+
+~ Compose the scene so that this action can begin naturally from the depicted posture, object placement and spatial arrangement.
+
+Represent the precise moment immediately before the intended movement begins.
+
+Do not prematurely complete the action.
+
+Ensure the character's body position, balance, hand placement, gaze direction and surrounding space support the upcoming movement.
+
+~ Maintain sufficient movement space and preserve the intended camera path.
+
+Keep important interaction objects visible, correctly positioned and physically reachable.
+
+~ Establish a natural initial emotional state from which the subsequent performance can develop.
